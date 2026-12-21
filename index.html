@@ -81,11 +81,9 @@
     font-size: 1.05rem; white-space: pre-wrap; color: #2a1d06;
     box-shadow: 0 8px 24px rgba(0,0,0,.35);
   }
-  .snow { position: fixed; top: -10px; background: #f6ecd9; border-radius: 50%; opacity: .55; animation: fall linear infinite; pointer-events:none; }
-  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
   /* Scène illustrée : l'image fixe le ratio, les éléments cliquables sont placés en % */
-  body.revealed { background: #03200f; }
+  body.revealed { background: radial-gradient(ellipse at 50% 45%, #6a3410 0%, #2a1306 75%); }
   #tree-scene {
     position: relative; margin: 0 auto;
     width: min(100vw, calc((100dvh - 190px) * 0.75)); aspect-ratio: 1086 / 1448;
@@ -113,7 +111,7 @@
   .ornament.moomin { width: 12%; aspect-ratio: 1; left: 65%; top: 54.6%; }
 
   .bell {
-    position: absolute; left: 85%; top: 29%; width: 19%; transform: translateX(-50%);
+    position: absolute; left: 33%; top: 18.5%; width: 14%; transform: translateX(-50%);
     filter: drop-shadow(0 0 6px rgba(243,199,102,.8));
     animation: swing 2.4s ease-in-out infinite; transform-origin: top center; cursor: pointer;
   }
@@ -122,14 +120,14 @@
 
   /* zone cliquable posée sur l'enveloppe de l'illustration */
   .env-hotspot {
-    position: absolute; left: 37.3%; top: 79.1%; width: 24.2%; height: 12.4%;
+    position: absolute; left: 38.7%; top: 79.8%; width: 22.1%; height: 11.3%;
     border: 0; padding: 0; background: none; cursor: pointer; border-radius: 6px;
     animation: beckon 2.2s ease-in-out infinite;
   }
   @keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(243,199,102,0); } 50% { box-shadow: 0 0 18px 6px rgba(243,199,102,.55); } }
   .env-hotspot span {
     position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; white-space: nowrap;
-    font-family: "Caveat", cursive; font-size: clamp(.5rem, 2.3vw, .8rem); color: #6e441c;
+    font-family: "Caveat", cursive; font-size: clamp(.6rem, 2.8vw, .9rem); color: #5a3412;
   }
 
   /* l'enveloppe agrandie (découpée de l'illustration) */
@@ -165,7 +163,7 @@
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 
   @media (prefers-reduced-motion: reduce) {
-    .lights span, .bell, .snow, .env-hotspot { animation: none !important; }
+    .lights span, .bell, .env-hotspot { animation: none !important; }
     #reveal, #tree-backdrop, .lightbox { animation: none !important; }
   }
 </style>
@@ -183,7 +181,7 @@
 
 <div class="screen" id="reveal">
   <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-  <h1>Joyeux Noël mon amour</h1>
+  <h1>Joyeux Noël mon cœur</h1>
 
   <div id="tree-scene">
     <img class="scene-img" src="assets/scene.jpg" alt="Sapin de Noël décoré, cadeaux, couple en pain d'épice et boîte de pastéis de nata">
@@ -363,7 +361,6 @@ function openCard() {
   const reveal = document.getElementById("reveal");
   reveal.style.display = "flex";
   document.body.classList.add("revealed");
-  spawnSnow();
 }
 
 // --- Ornament lightbox ---
@@ -418,18 +415,6 @@ function startCountdown() {
   tick();
 }
 
-function spawnSnow() {
-  for (let i = 0; i < 28; i++) {
-    const f = document.createElement("div");
-    f.className = "snow";
-    const size = 2 + Math.random() * 4 + "px";
-    f.style.width = f.style.height = size;
-    f.style.left = Math.random() * 100 + "vw";
-    f.style.animationDuration = 6 + Math.random() * 8 + "s";
-    f.style.animationDelay = Math.random() * 5 + "s";
-    document.body.appendChild(f);
-  }
-}
 </script>
 </body>
 </html>
