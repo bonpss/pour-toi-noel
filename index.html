@@ -24,7 +24,7 @@
     position: fixed; inset: 0; z-index: -1;
     background: linear-gradient(rgba(20,9,2,.25), rgba(20,9,2,.1) 40%, rgba(20,9,2,.35)), url("assets/chalet.jpg") center / cover no-repeat;
   }
-  .screen { width: 100%; max-width: 440px; text-align: center; }
+  .screen { width: 100%; max-width: 500px; text-align: center; }
   h1 {
     font-family: "Playfair Display", serif; font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 700;
     margin: 0 0 4px; color: var(--ink); text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6);
@@ -34,12 +34,12 @@
   /* panneau en bois sombre derrière le Wordle */
   .panel {
     background: var(--wood-dark); border: 1px solid rgba(224,174,79,.35); border-radius: 14px;
-    padding: 20px 14px 16px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    padding: 16px 10px 12px; margin-top: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
     -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   }
 
   /* Wordle board */
-  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 18px auto 8px; width: 290px; max-width: 80vw; }
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 4px auto 0; width: 290px; max-width: 76vw; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .tile {
     aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
@@ -52,20 +52,29 @@
   .tile.present { background: var(--gold); border-color: var(--gold); color: #2a1d06; }
   .tile.absent { background: #3b2a1c; border-color: #3b2a1c; }
 
-  #keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  #keyboard { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
   .kb-row { display: flex; justify-content: center; gap: 5px; }
+  .kb-row:nth-child(2) { padding: 0 5%; } /* rangée du milieu décalée, comme un vrai clavier */
   .key {
-    background: #5a3a20; color: var(--ink); border: none; border-radius: 5px;
-    padding: 13px 0; font-size: .85rem; font-weight: 600; min-width: 28px; flex: 1;
-    max-width: 38px; cursor: pointer; font-family: "Georgia", serif;
+    background: #5a3a20; color: var(--ink); border: none; border-radius: 6px;
+    height: 56px; padding: 0; flex: 1 1 0; min-width: 0; max-width: 46px;
+    font-size: 1.15rem; font-weight: 600; cursor: pointer; font-family: "Georgia", serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  .key.wide { max-width: none; width: auto; padding: 0 10px; font-size: .68rem; flex: 1.6; white-space: nowrap; }
+  .key:active { filter: brightness(1.25); }
+  .key.wide { flex: 1.55 1 0; max-width: 72px; font-size: clamp(.62rem, 2.7vw, .8rem); letter-spacing: .02em; }
+  .key svg { width: 26px; height: 26px; }
   .key.correct { background: var(--pine); }
   .key.present { background: var(--gold); color: #2a1d06; }
   .key.absent { background: #2b2520; opacity: .5; cursor: not-allowed; }
 
+  .panel { position: relative; }
   #message {
-    min-height: 40px; margin-top: 6px; font-size: .95rem; opacity: 0;
+    position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); z-index: 3;
+    width: min(88%, 340px); padding: 12px 16px; border-radius: 10px;
+    background: rgba(24, 11, 3, .94); border: 1px solid rgba(224,174,79,.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); pointer-events: none;
+    font-size: 1rem; opacity: 0;
     transition: opacity .3s; font-style: italic; color: var(--gold);
   }
   #message.show { opacity: 1; }
@@ -308,6 +317,8 @@ KB_ROWS.forEach((rowStr, i) => {
   if (i === 2) {
     const del = makeKey("⌫", true);
     del.dataset.action = "del";
+    del.setAttribute("aria-label", "Effacer");
+    del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M12 9l6 6M18 9l-6 6"/></svg>';
     row.appendChild(del);
   }
   keyboard.appendChild(row);
