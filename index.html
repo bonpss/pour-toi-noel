@@ -34,7 +34,7 @@
   .lights span:nth-child(6) { background: #d9a441; box-shadow: 0 0 8px 2px #d9a44199; animation-delay: 1.5s; }
   @keyframes twinkle { 0%, 100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
   h1 { font-family: "Playfair Display", serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; color: #f6ecd9; }
-  p.sub { opacity: .8; font-size: .95rem; margin-top: 0; font-family: "Caveat", cursive; font-size: 1.25rem; color: #d9a441; }
+  p.sub { font-size: 1.25rem; margin-top: 0; font-family: "Caveat", cursive; color: #d9a441; }
 
   /* Wordle board */
   #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 20px auto; width: 300px; max-width: 90vw; }
@@ -73,7 +73,7 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
   #countdown { font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; margin: 18px 0 4px; letter-spacing: .5px; color: #d9a441; }
   #countdown .unit { font-size: .9rem; opacity: .6; display: block; font-weight: 400; margin-top: -4px; font-family: "Georgia", serif; color: #f6ecd9;}
-  .meet { margin: 4px 0 22px; opacity: .9; font-size: .95rem; font-family: "Caveat", cursive; font-size: 1.3rem; color: #f6ecd9; }
+  .meet { margin: 4px 0 22px; opacity: .9; font-family: "Caveat", cursive; font-size: 1.3rem; color: #f6ecd9; }
   .letter {
     background: #f6ecd9; border: 1px solid #d9a441;
     border-radius: 4px; padding: 26px 22px; text-align: left; line-height: 1.7;
@@ -170,6 +170,11 @@
   }
   .lightbox.show { display: flex; }
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lights span, .bell, .snow { animation: none !important; }
+    #reveal, #tree-backdrop, .lightbox { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -198,6 +203,10 @@
           <stop offset="0%" stop-color="#6e4a2c"/>
           <stop offset="100%" stop-color="#4a301a"/>
         </linearGradient>
+        <linearGradient id="krillg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f3c766"/>
+          <stop offset="100%" stop-color="#c9872e"/>
+        </linearGradient>
       </defs>
       <ellipse cx="110" cy="276" rx="46" ry="8" fill="#000" opacity=".25"/>
       <rect x="100" y="228" width="20" height="36" rx="3" fill="url(#trunkg)" stroke="#3a2614" stroke-width="1.5"/>
@@ -214,7 +223,14 @@
         <path d="M0,-16 L4.5,-5 L16,-4 L7,4 L9.5,16 L0,9 L-9.5,16 L-7,4 L-16,-4 L-4.5,-5 Z" fill="#f3c766" stroke="#b8822a" stroke-width="1"/>
       </g>
     </svg>
-    <div class="bell" id="bell" title="Krillion 🏆">🦐</div>
+    <div class="bell" id="bell" title="Krillion 🏆">
+      <svg width="28" height="28" viewBox="0 0 40 40">
+        <path d="M11,9 C27,3 35,15 29,24 C25,30 15,32 9,27 C4,23 3,15 7,11 C8.5,9.5 9.5,9 11,9 Z"
+              fill="url(#krillg)" stroke="#8a5a1e" stroke-width="1.5"/>
+        <path d="M24,27 L30,33 M27,29.5 L34,30" stroke="#8a5a1e" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <circle cx="12" cy="13" r="1.6" fill="#4a301a"/>
+      </svg>
+    </div>
     <button class="ornament photo" id="orn-photo" style="background-image:url('assets/couple.png')"></button>
     <button class="ornament moomin" id="orn-moomin" style="background-image:url('assets/moomin.jpg')"></button>
     <div class="nata-box"><div class="tarts"><div class="tart"></div><div class="tart"></div><div class="tart"></div></div><span class="label">Pastéis de Nata</span></div>
