@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pour toi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(201,46,53,.18), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(201,46,53,.12), transparent 50%),
+      linear-gradient(160deg, #0d2b1e 0%, #123a27 55%, #0a1f16 100%);
+    font-family: "Georgia", "Times New Roman", serif;
+    color: #f6ecd9;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+    overflow-x: hidden;
+  }
+  .screen { width: 100%; max-width: 420px; text-align: center; }
+  .lights { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
+  .lights span {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+    animation: twinkle 1.8s ease-in-out infinite;
+  }
+  .lights span:nth-child(1) { background: #c92e35; box-shadow: 0 0 8px 2px #c92e3599; }
+  .lights span:nth-child(2) { background: #2f7a4f; box-shadow: 0 0 8px 2px #2f7a4f99; animation-delay: .3s; }
+  .lights span:nth-child(3) { background: #d9a441; box-shadow: 0 0 8px 2px #d9a44199; animation-delay: .6s; }
+  .lights span:nth-child(4) { background: #c92e35; box-shadow: 0 0 8px 2px #c92e3599; animation-delay: .9s; }
+  .lights span:nth-child(5) { background: #2f7a4f; box-shadow: 0 0 8px 2px #2f7a4f99; animation-delay: 1.2s; }
+  .lights span:nth-child(6) { background: #d9a441; box-shadow: 0 0 8px 2px #d9a44199; animation-delay: 1.5s; }
+  @keyframes twinkle { 0%, 100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+  h1 { font-family: "Playfair Display", serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; color: #f6ecd9; }
+  p.sub { opacity: .8; font-size: .95rem; margin-top: 0; font-family: "Caveat", cursive; font-size: 1.25rem; color: #d9a441; }
+
+  /* Wordle board */
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 20px auto; width: 300px; max-width: 90vw; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .tile {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 700; border: 2px solid #3a5a44; border-radius: 6px;
+    text-transform: uppercase; transition: transform .15s, background .3s, border-color .3s;
+    font-family: "Georgia", serif; background: rgba(255,255,255,.03);
+  }
+  .tile.pop { transform: scale(1.08); }
+  .tile.correct { background: #2f7a4f; border-color: #2f7a4f; }
+  .tile.present { background: #d9a441; border-color: #d9a441; color: #2a1d06; }
+  .tile.absent { background: #1b3326; border-color: #1b3326; }
+
+  #keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+  .kb-row { display: flex; justify-content: center; gap: 5px; }
+  .key {
+    background: #1e4530; color: #f6ecd9; border: none; border-radius: 5px;
+    padding: 12px 0; font-size: .85rem; font-weight: 600; min-width: 28px; flex: 1;
+    max-width: 38px; cursor: pointer; font-family: "Georgia", serif;
+  }
+  .key.wide { max-width: none; width: auto; padding: 0 10px; font-size: .68rem; flex: 1.6; white-space: nowrap; }
+  .key.correct { background: #2f7a4f; }
+  .key.present { background: #d9a441; color: #2a1d06; }
+  .key.absent { background: #4a4a4a; opacity: .55; cursor: not-allowed; }
+
+  #message {
+    min-height: 44px; margin-top: 10px; font-size: .95rem; opacity: 0;
+    transition: opacity .3s; font-style: italic; color: #d9a441;
+  }
+  #message.show { opacity: 1; }
+
+  /* Reveal */
+  #reveal { display: none; animation: fadein 1s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
+  #countdown { font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; margin: 18px 0 4px; letter-spacing: .5px; color: #d9a441; }
+  #countdown .unit { font-size: .9rem; opacity: .6; display: block; font-weight: 400; margin-top: -4px; font-family: "Georgia", serif; color: #f6ecd9;}
+  .meet { margin: 4px 0 22px; opacity: .9; font-size: .95rem; font-family: "Caveat", cursive; font-size: 1.3rem; color: #f6ecd9; }
+  .letter {
+    background: #f6ecd9; border: 1px solid #d9a441;
+    border-radius: 4px; padding: 26px 22px; text-align: left; line-height: 1.7;
+    font-size: 1.05rem; white-space: pre-wrap; color: #2a1d06;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .snow { position: fixed; top: -10px; color: #f6ecd9; opacity: .6; animation: fall linear infinite; pointer-events:none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  /* Tree scene */
+  #tree-scene { position: relative; height: 320px; width: 280px; margin: 8px auto 0; }
+  .tree-emoji {
+    font-size: 220px; line-height: 1; position: absolute; top: -10px; left: 50%;
+    transform: translateX(-50%); filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
+    user-select: none; pointer-events: none;
+  }
+
+  .ornament {
+    position: absolute; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+    background-size: cover; background-position: center;
+    box-shadow: 0 0 0 3px #d9a441, 0 4px 10px rgba(0,0,0,.4);
+    transition: transform .2s; -webkit-tap-highlight-color: transparent;
+  }
+  .ornament:active { transform: scale(.94); }
+  .ornament.photo {
+    width: 54px; height: 54px; top: 100px; left: 4px;
+    box-shadow: 0 0 0 3px #f6ecd9, 0 0 0 6px #d9a441, 0 4px 10px rgba(0,0,0,.5);
+    filter: brightness(1.3) contrast(1.12);
+  }
+  .ornament.moomin { width: 50px; height: 50px; top: 175px; right: 6px; }
+
+  .bell {
+    position: absolute; top: 72px; left: 64%; font-size: 1.6rem;
+    filter: drop-shadow(0 0 6px #d9a441);
+    animation: swing 2.4s ease-in-out infinite;
+    transform-origin: top center; cursor: pointer; background: none; border: none;
+  }
+  @keyframes swing { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+
+  .nata-box {
+    position: absolute; bottom: 4px; left: 24px; width: 76px; padding: 8px 6px 6px;
+    background: repeating-linear-gradient(0deg, #a8672c 0 4px, #935c27 4px 8px);
+    border: 1px solid #6e441c; border-radius: 3px;
+    text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,.35);
+  }
+  .nata-box .tarts { display: flex; justify-content: center; gap: 3px; margin-bottom: 4px; }
+  .nata-box .tart {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3d6 0%, #f3d99b 35%, #d9a441 65%, #8a5a1e 100%);
+    box-shadow: inset 0 -2px 2px rgba(0,0,0,.35);
+  }
+  .nata-box span.label { font-family: "Caveat", cursive; font-size: .85rem; color: #fff6e8; }
+
+  .envelope {
+    position: absolute; bottom: 6px; right: 14px; width: 68px; height: 46px;
+    background: #efd9a0; border: 1px solid #b88a3a; border-radius: 3px;
+    cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    transition: all .6s cubic-bezier(.4,0,.2,1); z-index: 5;
+  }
+  .envelope::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, transparent 49%, #d9c182 50%), linear-gradient(-135deg, transparent 49%, #d9c182 50%);
+    transition: transform .5s; transform-origin: top center;
+  }
+  .envelope .seal {
+    position: absolute; top: 14px; left: 50%; transform: translate(-50%, 0);
+    width: 20px; height: 20px; background: #a8222b; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: .7rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,.4); transition: opacity .3s; z-index: 2;
+  }
+  .envelope .label {
+    position: absolute; bottom: 4px; left: 0; right: 0; text-align: center;
+    font-family: "Caveat", cursive; font-size: .6rem; color: #6e441c; z-index: 1;
+  }
+  .envelope.near .label { font-size: .5rem; }
+  .envelope.near {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(2.6);
+    z-index: 60;
+  }
+  .envelope.open .seal { opacity: 0; }
+  .envelope.open::before { transform: rotateX(140deg) translateY(-6px); }
+
+  #tree-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(5,15,10,.75);
+    z-index: 55; animation: fadein .3s ease;
+  }
+  #tree-backdrop.show { display: block; }
+
+  #letter-panel { display: none; }
+
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 70; background: rgba(5,15,10,.85);
+    align-items: center; justify-content: center; padding: 30px; animation: fadein .25s ease;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+
+<div class="screen" id="game-screen">
+  <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <h1>Une petite énigme pour toi</h1>
+  <p class="sub">Trouve le mot (en anglais) pour ouvrir ta carte</p>
+  <div id="board"></div>
+  <div id="message"></div>
+  <div id="keyboard"></div>
+</div>
+
+<div class="screen" id="reveal">
+  <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <h1>Joyeux Noël mon amour</h1>
+
+  <div id="tree-scene">
+    <div class="tree-emoji">🎄</div>
+    <div class="bell" id="bell" title="Krillion 🏆">🦐</div>
+    <button class="ornament photo" id="orn-photo" style="background-image:url('assets/couple.png')"></button>
+    <button class="ornament moomin" id="orn-moomin" style="background-image:url('assets/moomin.jpg')"></button>
+    <div class="nata-box"><div class="tarts"><div class="tart"></div><div class="tart"></div><div class="tart"></div></div><span class="label">Pastéis de Nata</span></div>
+    <div class="envelope" id="envelope"><div class="seal">❤</div><div class="label">To my future wife</div></div>
+  </div>
+
+  <div id="letter-panel">
+    <div id="countdown"></div>
+    <div class="meet">📍 Gare de Belleville-en-Beaujolais</div>
+    <div class="letter" id="letter-text">Joyeux noël mon cœur !
+
+Ceci est juste un petit cadeau pour toi, c'est pas le vrai, promis — et je n'y ai pas passé beaucoup de temps (j'ai un ami Claude qui m'a beaucoup aidé). Je t'ai fait cette carte car je sais que tu adoreras recevoir quelque chose fait par moi.
+
+Au moment où j'écris cela, je ne sais pas si tu auras déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient.
+
+Je te l'ai sûrement déjà dit, mais tu es la plus belle chose qui me soit arrivée. J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.
+
+Je t'aime énormément !!
+
+Ton Amoureux,
+Julien
+
+I love you forever & always.</div>
+  </div>
+</div>
+
+<div id="tree-backdrop"></div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src=""></div>
+
+
+<script>
+const ANSWER = "ADORE";
+const EASTER_EGG = "CRANE";
+const MAX_GUESSES = 6;
+let currentGuess = "";
+let guesses = [];
+let gameOver = false;
+
+const board = document.getElementById("board");
+const keyboard = document.getElementById("keyboard");
+const message = document.getElementById("message");
+
+// build empty board
+for (let r = 0; r < MAX_GUESSES; r++) {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.id = "row-" + r;
+  for (let c = 0; c < 5; c++) {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.id = `tile-${r}-${c}`;
+    row.appendChild(tile);
+  }
+  board.appendChild(row);
+}
+
+const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+const keyEls = {};
+KB_ROWS.forEach((rowStr, i) => {
+  const row = document.createElement("div");
+  row.className = "kb-row";
+  if (i === 2) {
+    const enter = makeKey("ENTER", true);
+    row.appendChild(enter);
+  }
+  for (const ch of rowStr) {
+    const key = makeKey(ch, false);
+    row.appendChild(key);
+  }
+  if (i === 2) {
+    const del = makeKey("⌫", true);
+    del.dataset.action = "del";
+    row.appendChild(del);
+  }
+  keyboard.appendChild(row);
+});
+
+function makeKey(label, wide) {
+  const b = document.createElement("button");
+  b.className = "key" + (wide ? " wide" : "");
+  b.textContent = label;
+  b.addEventListener("click", () => handleKey(label));
+  if (!wide) keyEls[label] = b;
+  return b;
+}
+
+function handleKey(label) {
+  if (gameOver) return;
+  if (label === "ENTER") return submitGuess();
+  if (label === "⌫") { currentGuess = currentGuess.slice(0, -1); renderCurrent(); return; }
+  if (currentGuess.length < 5 && /^[A-Z]$/.test(label)) {
+    if (keyEls[label] && keyEls[label].disabled) return;
+    currentGuess += label;
+    renderCurrent();
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toUpperCase();
+  if (k === "ENTER") handleKey("ENTER");
+  else if (k === "BACKSPACE") handleKey("⌫");
+  else if (/^[A-Z]$/.test(k)) handleKey(k);
+});
+
+function renderCurrent() {
+  const r = guesses.length;
+  for (let c = 0; c < 5; c++) {
+    const tile = document.getElementById(`tile-${r}-${c}`);
+    tile.textContent = currentGuess[c] || "";
+  }
+}
+
+function showMessage(text, ms = 2200) {
+  message.textContent = text;
+  message.classList.add("show");
+  if (ms) setTimeout(() => message.classList.remove("show"), ms);
+}
+
+function submitGuess() {
+  if (currentGuess.length !== 5) { showMessage("Il manque des lettres"); return; }
+  const r = guesses.length;
+  const guess = currentGuess;
+
+  if (guess === EASTER_EGG) {
+    showMessage("😏 pas si vite... on sait très bien ce qu'il faudrait pour ça. Trop tôt 💍", 3500);
+  }
+
+  // evaluate (wordle logic, handles duplicate letters)
+  const result = Array(5).fill("absent");
+  const answerArr = ANSWER.split("");
+  const guessArr = guess.split("");
+  const used = Array(5).fill(false);
+
+  for (let i = 0; i < 5; i++) {
+    if (guessArr[i] === answerArr[i]) { result[i] = "correct"; used[i] = true; }
+  }
+  for (let i = 0; i < 5; i++) {
+    if (result[i] === "correct") continue;
+    const idx = answerArr.findIndex((a, j) => a === guessArr[i] && !used[j]);
+    if (idx !== -1) { result[i] = "present"; used[idx] = true; }
+  }
+
+  for (let c = 0; c < 5; c++) {
+    const tile = document.getElementById(`tile-${r}-${c}`);
+    tile.classList.add(result[c], "pop");
+    setTimeout(() => tile.classList.remove("pop"), 200);
+    const key = keyEls[guessArr[c]];
+    if (key) {
+      const rank = { absent: 0, present: 1, correct: 2 };
+      if (!key.dataset.rank || rank[result[c]] > Number(key.dataset.rank)) {
+        key.className = "key " + result[c];
+        key.dataset.rank = rank[result[c]];
+        if (result[c] === "absent") key.disabled = true;
+      }
+    }
+  }
+
+  guesses.push(guess);
+  currentGuess = "";
+
+  if (guess === ANSWER) {
+    gameOver = true;
+    setTimeout(openCard, 900);
+  } else if (guesses.length === MAX_GUESSES) {
+    gameOver = true;
+    setTimeout(() => showMessage("Dernier indice : pense à ce que tu ressens pour moi 😉 (recharge la page pour retenter)", 6000), 700);
+  }
+}
+
+function openCard() {
+  document.getElementById("game-screen").style.display = "none";
+  const reveal = document.getElementById("reveal");
+  reveal.style.display = "block";
+  spawnSnow();
+}
+
+// --- Ornament lightbox ---
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+function openLightbox(src) {
+  lightboxImg.src = src;
+  lightbox.classList.add("show");
+}
+lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
+document.getElementById("orn-photo").addEventListener("click", () => openLightbox("assets/couple.png"));
+document.getElementById("orn-moomin").addEventListener("click", () => openLightbox("assets/moomin.jpg"));
+document.getElementById("bell").addEventListener("click", (e) => {
+  e.currentTarget.style.animationDuration = "0.3s";
+  setTimeout(() => (e.currentTarget.style.animationDuration = "2.4s"), 1200);
+});
+
+// --- Envelope: 1st click = rapproche, 2nd click = ouvre ---
+const envelope = document.getElementById("envelope");
+const backdrop = document.getElementById("tree-backdrop");
+let envelopeStep = 0;
+envelope.addEventListener("click", () => {
+  envelopeStep++;
+  if (envelopeStep === 1) {
+    envelope.classList.add("near");
+    backdrop.classList.add("show");
+  } else if (envelopeStep === 2) {
+    envelope.classList.add("open");
+    setTimeout(() => {
+      document.getElementById("tree-scene").style.display = "none";
+      backdrop.classList.remove("show");
+      document.getElementById("letter-panel").style.display = "block";
+      startCountdown();
+    }, 700);
+  }
+});
+
+function startCountdown() {
+  // 31 décembre 11h, heure de Paris
+  const target = new Date("2026-12-31T11:00:00+01:00").getTime();
+  const el = document.getElementById("countdown");
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) { el.innerHTML = "C'est aujourd'hui ! 🚂"; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff % 86400000 / 3600000);
+    const m = Math.floor(diff % 3600000 / 60000);
+    const s = Math.floor(diff % 60000 / 1000);
+    el.innerHTML = `${d}<span class="unit">jours</span> ${h}h ${m}m ${s}s`;
+    requestAnimationFrame(() => setTimeout(tick, 1000));
+  }
+  tick();
+}
+
+function spawnSnow() {
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement("div");
+    f.className = "snow";
+    f.textContent = "❄";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = 10 + Math.random() * 14 + "px";
+    f.style.animationDuration = 6 + Math.random() * 8 + "s";
+    f.style.animationDelay = Math.random() * 5 + "s";
+    document.body.appendChild(f);
+  }
+}
+</script>
+</body>
+</html>
