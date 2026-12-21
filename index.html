@@ -2,14 +2,15 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pour toi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0; min-height: 100vh;
+    min-height: 100vh; min-height: 100svh; min-height: 100dvh;
     background:
       radial-gradient(circle at 20% 0%, rgba(201,46,53,.18), transparent 45%),
       radial-gradient(circle at 85% 90%, rgba(201,46,53,.12), transparent 50%),
@@ -99,14 +100,14 @@
   }
   .ornament:active { transform: scale(.94); }
   .ornament.photo {
-    width: 54px; height: 54px; top: 222px; left: 4px;
+    width: 54px; height: 54px; top: 240px; left: 8px;
     box-shadow: 0 0 0 3px #f6ecd9, 0 0 0 6px #d9a441, 0 4px 10px rgba(0,0,0,.5);
     filter: brightness(1.3) contrast(1.12);
   }
-  .ornament.moomin { width: 50px; height: 50px; top: 122px; right: 10px; }
+  .ornament.moomin { width: 50px; height: 50px; top: 168px; right: 14px; }
 
   .bell {
-    position: absolute; top: 58px; left: 68%; font-size: 1.6rem;
+    position: absolute; top: 96px; left: 72%; font-size: 1.6rem;
     filter: drop-shadow(0 0 6px #d9a441);
     animation: swing 2.4s ease-in-out infinite;
     transform-origin: top center; cursor: pointer; background: none; border: none;
@@ -195,10 +196,9 @@
   <div id="tree-scene">
     <svg class="tree-svg" width="260" height="354" viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#2a6b46"/>
-          <stop offset="100%" stop-color="#0f3d27"/>
-        </linearGradient>
+        <linearGradient id="pt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3a8a5a"/><stop offset="100%" stop-color="#1e5c3a"/></linearGradient>
+        <linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2f7a4f"/><stop offset="100%" stop-color="#174b2e"/></linearGradient>
+        <linearGradient id="pb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#256b43"/><stop offset="100%" stop-color="#0f3d27"/></linearGradient>
         <linearGradient id="trunkg" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="#6e4a2c"/>
           <stop offset="100%" stop-color="#4a301a"/>
@@ -208,19 +208,27 @@
           <stop offset="100%" stop-color="#c9872e"/>
         </linearGradient>
       </defs>
-      <ellipse cx="110" cy="276" rx="46" ry="8" fill="#000" opacity=".25"/>
-      <rect x="100" y="228" width="20" height="36" rx="3" fill="url(#trunkg)" stroke="#3a2614" stroke-width="1.5"/>
-      <path d="M 110.0,140.0 L 110.4,149.8 L 126.9,159.6 L 127.3,169.3 L 143.8,179.1 L 144.2,188.9 L 160.7,198.7 L 161.1,208.4 L 177.6,218.2 L 178.0,228.0 L 186.0,228.0 L 34.0,228.0 L 42.0,228.0 L 42.4,218.2 L 58.9,208.4 L 59.3,198.7 L 75.8,188.9 L 76.2,179.1 L 92.7,169.3 L 93.1,159.6 L 109.6,149.8 Z"
-            fill="url(#pine)" stroke="#0a2718" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M 110.0,80.0 L 110.2,89.8 L 124.5,99.5 L 124.8,109.2 L 139.0,119.0 L 139.2,128.8 L 153.5,138.5 L 153.8,148.2 L 168.0,158.0 L 168.0,158.0 L 52.0,158.0 L 52.0,158.0 L 66.2,148.2 L 66.5,138.5 L 80.8,128.8 L 81.0,119.0 L 95.2,109.2 L 95.5,99.5 L 109.8,89.8 Z"
-            fill="url(#pine)" stroke="#0a2718" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M 110.0,30.0 L 109.7,40.0 L 121.4,50.0 L 121.1,60.0 L 132.9,70.0 L 132.6,80.0 L 144.3,90.0 L 144.0,100.0 L 150.0,100.0 L 70.0,100.0 L 76.0,100.0 L 75.7,90.0 L 87.4,80.0 L 87.1,70.0 L 98.9,60.0 L 98.6,50.0 L 110.3,40.0 Z"
-            fill="url(#pine)" stroke="#0a2718" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M 42,222 Q 110,205 178,222" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>
-      <path d="M 52,152 Q 110,138 168,152" fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
-      <path d="M 70,94 Q 110,83 150,94" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
-      <g transform="translate(110,18)">
-        <path d="M0,-16 L4.5,-5 L16,-4 L7,4 L9.5,16 L0,9 L-9.5,16 L-7,4 L-16,-4 L-4.5,-5 Z" fill="#f3c766" stroke="#b8822a" stroke-width="1"/>
+      <ellipse cx="110" cy="272" rx="50" ry="9" fill="#000" opacity=".25"/>
+      <rect x="100" y="232" width="20" height="36" rx="3" fill="url(#trunkg)" stroke="#3a2614" stroke-width="1.5"/>
+      <g fill="url(#pb)">
+        <circle cx="45" cy="215" r="24"/><circle cx="71" cy="215" r="24"/><circle cx="97" cy="215" r="24"/>
+        <circle cx="123" cy="215" r="24"/><circle cx="149" cy="215" r="24"/><circle cx="175" cy="215" r="24"/>
+      </g>
+      <g fill="url(#pm)">
+        <circle cx="60" cy="150" r="20"/><circle cx="80" cy="150" r="20"/><circle cx="100" cy="150" r="20"/>
+        <circle cx="120" cy="150" r="20"/><circle cx="140" cy="150" r="20"/><circle cx="160" cy="150" r="20"/>
+      </g>
+      <g fill="url(#pt)">
+        <circle cx="75" cy="95" r="16"/><circle cx="92.5" cy="95" r="16"/><circle cx="110" cy="95" r="16"/>
+        <circle cx="127.5" cy="95" r="16"/><circle cx="145" cy="95" r="16"/>
+      </g>
+      <circle cx="110" cy="55" r="13" fill="url(#pt)"/>
+      <circle cx="110" cy="38" r="9" fill="url(#pt)"/>
+      <path d="M 45,232 Q 110,215 175,232" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <path d="M 58,170 Q 110,156 162,170" fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M 73,112 Q 110,100 147,112" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <g transform="translate(110,22)">
+        <path d="M0,-14 L4,-4.5 L14,-3.5 L6.5,3.5 L8.5,14 L0,8 L-8.5,14 L-6.5,3.5 L-14,-3.5 L-4,-4.5 Z" fill="#f3c766" stroke="#b8822a" stroke-width="1"/>
       </g>
     </svg>
     <div class="bell" id="bell" title="Krillion 🏆">
