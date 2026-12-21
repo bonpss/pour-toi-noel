@@ -8,7 +8,7 @@ from PIL import Image, ImageFilter
 SRC = "/tmp/gen"
 DST = "/home/hermes/.hermes/cache/scratch/carte-noel/assets"
 # nom -> largeur max en px (assez pour un écran retina, pas plus)
-ITEMS = {"tree": 900, "gifts": 700, "ginger": 500, "box": 700, "envelope": 900}
+ITEMS = {"tree": 900, "gifts": 700, "ginger": 500, "box": 700, "envelope": 900, "cane": 260}
 
 
 def key_magenta(im: Image.Image) -> Image.Image:

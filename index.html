@@ -87,7 +87,23 @@
   .el-tree     { left: 50%; bottom: 15%; width: 70%; transform: translateX(-50%); }
   .el-gifts    { left: 4%;  bottom: 8%;  width: 38%; z-index: 1; }
   .el-box      { right: 0;  bottom: 11%; width: 36%; z-index: 1; }
-  .el-ginger   { left: 0;   bottom: 0;   width: 28%; z-index: 3; }
+  /* décorations accrochées au sapin : un ruban rouge les tient à la branche */
+  .hang {
+    position: absolute; z-index: 2; transform-origin: 50% -14%;
+    animation: sway 3.2s ease-in-out infinite;
+  }
+  .hang img { width: 100%; display: block; filter: drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
+  .hang::before {
+    content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 14%;
+    background: #b3202a; transform: translateX(-50%);
+  }
+  .hang-ginger { left: 39%; top: 55.5%; width: 20%; }
+  .hang-cane   { left: 60%; top: 26%; width: 7.5%; animation-delay: -1.1s; }
+  .hang-cane::before { display: none; } /* la crosse du sucre d'orge sert de crochet */
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+  /* neige derrière la vitre : canvas plein écran, dessiné seulement dans les carreaux */
+  #snow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
   /* étoile au sommet avec notre photo */
   .star {
@@ -187,7 +203,7 @@
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 
   @media (prefers-reduced-motion: reduce) {
-    .krill, .star, .letter-el { animation: none !important; }
+    .krill, .star, .letter-el, .hang { animation: none !important; }
     #reveal, #tree-backdrop, .lightbox, #envelope-big { animation: none !important; }
   }
 </style>
@@ -195,6 +211,7 @@
 <body>
 
 <div id="chalet"></div>
+<canvas id="snow"></canvas>
 
 <div class="screen" id="game-screen">
   <h1>Une petite énigme pour toi</h1>
@@ -216,7 +233,8 @@
     <button class="ornament moomin" id="orn-moomin" aria-label="Les Moomins" style="background-image:url('assets/moomin.jpg')"></button>
     <img class="el el-gifts" src="assets/gifts.webp" alt="Cadeaux">
     <img class="el el-box" src="assets/box.webp" alt="Boîte de pastéis de nata Manteigaria">
-    <img class="el el-ginger" src="assets/ginger.webp" alt="Couple en pain d'épice main dans la main">
+    <div class="hang hang-cane"><img src="assets/cane.webp" alt="Sucre d'orge"></div>
+    <div class="hang hang-ginger"><img src="assets/ginger.webp" alt="Couple en pain d'épice main dans la main"></div>
     <button class="letter-el" id="envelope" aria-label="Ouvrir la lettre">
       <img src="assets/envelope.webp" alt="">
       <span class="address">To my future wife</span>
@@ -447,6 +465,97 @@ function startCountdown() {
   tick();
 }
 
+
+// --- Neige interactive derrière la fenêtre du chalet ---
+// Les carreaux sont repérés en pixels dans chalet.jpg (1086x1448), affiché en "cover" centré.
+(() => {
+  const IMG_W = 1086, IMG_H = 1448;
+  const PANES = [[470, 154, 651, 339], [679, 154, 850, 339], [470, 356, 651, 536], [679, 356, 850, 536]];
+  const WIN = [470, 154, 850, 536];
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let s = 1, ox = 0, oy = 0, dpr = 1;
+  const flakes = [];
+  let wind = 0;
+
+  function fit() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    s = Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
+    ox = (innerWidth - IMG_W * s) / 2; oy = (innerHeight - IMG_H * s) / 2;
+  }
+  const flake = (x, y, vx = 0, vy = null) => ({
+    x, y, vx, vy: vy ?? 0.35 + Math.random() * 0.7, r: 1 + Math.random() * 2.2,
+    ph: Math.random() * 6.28, a: 0.55 + Math.random() * 0.45,
+  });
+  for (let i = 0; i < 110; i++) flakes.push(flake(WIN[0] + Math.random() * (WIN[2] - WIN[0]), WIN[1] + Math.random() * (WIN[3] - WIN[1])));
+
+  // écran -> pixels de l'image
+  const toImg = (e) => [(e.clientX - ox) / s, (e.clientY - oy) / s];
+  const inPane = (x, y) => PANES.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
+  let pointer = null;
+
+  // glisser le doigt sur la vitre souffle les flocons
+  addEventListener("pointermove", (e) => {
+    const [x, y] = toImg(e);
+    pointer = inPane(x, y) ? { x, y, dx: e.movementX || 0 } : null;
+  });
+  addEventListener("pointerleave", () => (pointer = null));
+  // toucher la vitre fait une bourrasque de neige
+  addEventListener("pointerdown", (e) => {
+    const [x, y] = toImg(e);
+    if (!inPane(x, y)) return;
+    for (let i = 0; i < 28; i++) {
+      const ang = Math.random() * 6.28, sp = 1 + Math.random() * 3;
+      flakes.push(flake(x, y, Math.cos(ang) * sp, Math.sin(ang) * sp - 0.5));
+    }
+    wind += (Math.random() < 0.5 ? -1 : 1) * 2.5;
+  });
+
+  function step() {
+    wind *= 0.97;
+    for (const f of flakes) {
+      f.ph += 0.02;
+      if (pointer) {
+        const dx = f.x - pointer.x, dy = f.y - pointer.y, d2 = dx * dx + dy * dy;
+        if (d2 < 3600) { const k = (1 - d2 / 3600) * 0.9; f.vx += (dx / 60) * k + pointer.dx * 0.02; f.vy += (dy / 60) * k; }
+      }
+      f.vx = f.vx * 0.94 + wind * 0.02;
+      f.vy += (0.35 + f.r * 0.15 - f.vy) * 0.03; // retour à la chute normale
+      f.x += f.vx + Math.sin(f.ph) * 0.25;
+      f.y += f.vy;
+    }
+    // les flocons sortis de la fenêtre repartent du haut ; on garde une quantité stable
+    for (let i = flakes.length - 1; i >= 0; i--) {
+      const f = flakes[i];
+      if (f.y > WIN[3] + 4 || f.x < WIN[0] - 20 || f.x > WIN[2] + 20 || f.y < WIN[1] - 40) {
+        if (flakes.length > 110) flakes.splice(i, 1);
+        else { f.x = WIN[0] + Math.random() * (WIN[2] - WIN[0]); f.y = WIN[1] - 4; f.vx = 0; f.vy = 0.35 + Math.random() * 0.7; }
+      }
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.save();
+    ctx.translate(ox, oy); ctx.scale(s, s);
+    ctx.beginPath();
+    for (const [l, t, r, b] of PANES) ctx.rect(l, t, r - l, b - t);
+    ctx.clip();
+    for (const f of flakes) {
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function loop() { step(); draw(); requestAnimationFrame(loop); }
+  fit(); addEventListener("resize", fit);
+  if (still) draw(); else loop();
+})();
 </script>
 </body>
 </html>
