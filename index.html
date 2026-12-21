@@ -7,194 +7,225 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --ink: #f6ecd9; --gold: #e0ae4f; --wood-dark: rgba(34, 17, 6, .78); --pine: #2f7a4f;
+    --paper: #f6ecd9; --paper-ink: #3a220c;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { height: 100%; }
   body {
     margin: 0; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
-    background:
-      radial-gradient(circle at 20% 0%, rgba(201,46,53,.18), transparent 45%),
-      radial-gradient(circle at 85% 90%, rgba(201,46,53,.12), transparent 50%),
-      linear-gradient(160deg, #0d2b1e 0%, #123a27 55%, #0a1f16 100%);
-    font-family: "Georgia", "Times New Roman", serif;
-    color: #f6ecd9;
+    font-family: "Georgia", "Times New Roman", serif; color: var(--ink);
     display: flex; align-items: center; justify-content: center;
-    padding: 24px 16px;
-    overflow-x: hidden;
+    padding: 12px; overflow-x: hidden; background: #2a1306;
   }
-  .screen { width: 100%; max-width: 420px; text-align: center; }
-  .lights { display: flex; justify-content: center; gap: 14px; margin-bottom: 18px; }
-  .lights span {
-    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
-    animation: twinkle 1.8s ease-in-out infinite;
+  /* le chalet est le décor de toute la page ; voile sombre pour la lisibilité */
+  #chalet {
+    position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(rgba(20,9,2,.25), rgba(20,9,2,.1) 40%, rgba(20,9,2,.35)), url("assets/chalet.jpg") center / cover no-repeat;
   }
-  .lights span:nth-child(1) { background: #c92e35; box-shadow: 0 0 8px 2px #c92e3599; }
-  .lights span:nth-child(2) { background: #2f7a4f; box-shadow: 0 0 8px 2px #2f7a4f99; animation-delay: .3s; }
-  .lights span:nth-child(3) { background: #d9a441; box-shadow: 0 0 8px 2px #d9a44199; animation-delay: .6s; }
-  .lights span:nth-child(4) { background: #c92e35; box-shadow: 0 0 8px 2px #c92e3599; animation-delay: .9s; }
-  .lights span:nth-child(5) { background: #2f7a4f; box-shadow: 0 0 8px 2px #2f7a4f99; animation-delay: 1.2s; }
-  .lights span:nth-child(6) { background: #d9a441; box-shadow: 0 0 8px 2px #d9a44199; animation-delay: 1.5s; }
-  @keyframes twinkle { 0%, 100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
-  h1 { font-family: "Playfair Display", serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; color: #f6ecd9; }
-  p.sub { font-size: 1.25rem; margin-top: 0; font-family: "Caveat", cursive; color: #d9a441; }
+  .screen { width: 100%; max-width: 440px; text-align: center; }
+  h1 {
+    font-family: "Playfair Display", serif; font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 700;
+    margin: 0 0 4px; color: var(--ink); text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6);
+  }
+  p.sub { font-size: 1.3rem; margin: 0; font-family: "Caveat", cursive; color: var(--gold); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  /* panneau en bois sombre derrière le Wordle */
+  .panel {
+    background: var(--wood-dark); border: 1px solid rgba(224,174,79,.35); border-radius: 14px;
+    padding: 20px 14px 16px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
 
   /* Wordle board */
-  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 20px auto; width: 300px; max-width: 90vw; }
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 18px auto 8px; width: 290px; max-width: 80vw; }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .tile {
     aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem; font-weight: 700; border: 2px solid #3a5a44; border-radius: 6px;
+    font-size: 1.5rem; font-weight: 700; border: 2px solid rgba(246,236,217,.28); border-radius: 6px;
     text-transform: uppercase; transition: transform .15s, background .3s, border-color .3s;
-    font-family: "Georgia", serif; background: rgba(255,255,255,.03);
+    font-family: "Georgia", serif; background: rgba(255,255,255,.04);
   }
   .tile.pop { transform: scale(1.08); }
-  .tile.correct { background: #2f7a4f; border-color: #2f7a4f; }
-  .tile.present { background: #d9a441; border-color: #d9a441; color: #2a1d06; }
-  .tile.absent { background: #1b3326; border-color: #1b3326; }
+  .tile.correct { background: var(--pine); border-color: var(--pine); }
+  .tile.present { background: var(--gold); border-color: var(--gold); color: #2a1d06; }
+  .tile.absent { background: #3b2a1c; border-color: #3b2a1c; }
 
-  #keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+  #keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .kb-row { display: flex; justify-content: center; gap: 5px; }
   .key {
-    background: #1e4530; color: #f6ecd9; border: none; border-radius: 5px;
-    padding: 12px 0; font-size: .85rem; font-weight: 600; min-width: 28px; flex: 1;
+    background: #5a3a20; color: var(--ink); border: none; border-radius: 5px;
+    padding: 13px 0; font-size: .85rem; font-weight: 600; min-width: 28px; flex: 1;
     max-width: 38px; cursor: pointer; font-family: "Georgia", serif;
   }
   .key.wide { max-width: none; width: auto; padding: 0 10px; font-size: .68rem; flex: 1.6; white-space: nowrap; }
-  .key.correct { background: #2f7a4f; }
-  .key.present { background: #d9a441; color: #2a1d06; }
-  .key.absent { background: #4a4a4a; opacity: .55; cursor: not-allowed; }
+  .key.correct { background: var(--pine); }
+  .key.present { background: var(--gold); color: #2a1d06; }
+  .key.absent { background: #2b2520; opacity: .5; cursor: not-allowed; }
 
   #message {
-    min-height: 44px; margin-top: 10px; font-size: .95rem; opacity: 0;
-    transition: opacity .3s; font-style: italic; color: #d9a441;
+    min-height: 40px; margin-top: 6px; font-size: .95rem; opacity: 0;
+    transition: opacity .3s; font-style: italic; color: var(--gold);
   }
   #message.show { opacity: 1; }
 
-  /* Reveal */
-  #reveal { display: none; animation: fadein 1s ease; flex-direction: column; justify-content: center; gap: 6px; min-height: calc(100dvh - 48px); }
+  /* ---------- Scène après le Wordle : éléments séparés posés dans le chalet ---------- */
+  #reveal {
+    display: none; flex-direction: column; justify-content: space-between; align-items: center;
+    min-height: calc(100dvh - 32px); animation: fadein 1s ease;
+  }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
-  #countdown { font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; margin: 18px 0 4px; letter-spacing: .5px; color: #d9a441; }
-  #countdown .unit { font-size: 1rem; opacity: .7; font-weight: 400; margin: 0 10px 0 4px; font-family: "Georgia", serif; color: #f6ecd9;}
-  .meet { margin: 4px 0 22px; opacity: .9; font-family: "Caveat", cursive; font-size: 1.3rem; color: #f6ecd9; }
-  .letter {
-    background: #f6ecd9; border: 1px solid #d9a441;
-    border-radius: 4px; padding: 26px 22px; text-align: left; line-height: 1.7;
-    font-size: 1.05rem; white-space: pre-wrap; color: #2a1d06;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35);
-  }
+  #reveal > h1 { margin-top: 8px; }
 
-  /* Scène illustrée : l'image fixe le ratio, les éléments cliquables sont placés en % */
-  body.revealed { background: radial-gradient(ellipse at 50% 45%, #6a3410 0%, #2a1306 75%); }
+  /* la scène garde un ratio fixe, tous les éléments sont placés en % */
   #tree-scene {
-    position: relative; margin: 0 auto;
-    width: min(100vw, calc((100dvh - 190px) * 0.75)); aspect-ratio: 1086 / 1448;
+    position: relative; width: min(100%, calc((100dvh - 100px) * 0.78)); aspect-ratio: 0.78; margin: 0 auto;
   }
-  .scene-img {
-    width: 100%; height: 100%; display: block; pointer-events: none; user-select: none;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
+  .el { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none;
+        filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
+  .el-tree     { left: 50%; bottom: 15%; width: 70%; transform: translateX(-50%); }
+  .el-gifts    { left: 4%;  bottom: 8%;  width: 38%; z-index: 1; }
+  .el-box      { right: 0;  bottom: 11%; width: 36%; z-index: 1; }
+  .el-ginger   { left: 0;   bottom: 0;   width: 28%; z-index: 3; }
+
+  /* étoile au sommet avec notre photo */
+  .star {
+    position: absolute; left: 50%; top: 4%; width: 24%; aspect-ratio: 1; transform: translateX(-50%);
+    border: 0; padding: 0; background: none; cursor: pointer; z-index: 4;
+    filter: drop-shadow(0 0 10px rgba(243,199,102,.9)) drop-shadow(0 0 22px rgba(243,199,102,.45));
+    animation: glow 3s ease-in-out infinite;
   }
-  .hint { font-family: "Caveat", cursive; font-size: 1.3rem; color: #d9a441; opacity: .9; margin: 4px 0 0; }
+  .star::before, .star::after { content: ""; position: absolute; clip-path: var(--star); }
+  .star::before { inset: 0; background: linear-gradient(135deg, #fff1b8, #e0ae4f 45%, #9a6418); }
+  .star::after  { inset: 9%; background: url("assets/couple.jpg") center 30% / cover; filter: brightness(1.6) contrast(1.05); }
+  .star { --star: polygon(50% 0%, 61.8% 35.4%, 100% 38.2%, 69.1% 61.8%, 80.9% 100%, 50% 76.4%, 19.1% 100%, 30.9% 61.8%, 0% 38.2%, 38.2% 35.4%); }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 16px rgba(243,199,102,1)) drop-shadow(0 0 30px rgba(243,199,102,.6)); } }
 
   .ornament {
-    position: absolute; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
+    position: absolute; border: 0; padding: 0; cursor: pointer; border-radius: 50%; z-index: 2;
     background-size: cover; background-position: center; transform: translate(-50%, -50%);
-    box-shadow: 0 0 0 2px #f6ecd9, 0 0 0 4px #c9932f, 0 0 14px 4px rgba(243,199,102,.45), 0 6px 12px rgba(0,0,0,.5);
-    transition: transform .2s;
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #c9932f, 0 0 14px 4px rgba(243,199,102,.45), 0 6px 12px rgba(0,0,0,.5);
   }
-  .ornament:active { transform: translate(-50%, -50%) scale(.94); }
-  /* petit crochet doré au-dessus de chaque boule-photo */
   .ornament::before {
-    content: ""; position: absolute; left: 50%; top: -9px; width: 26%; height: 9px; transform: translateX(-50%);
+    content: ""; position: absolute; left: 50%; top: -8px; width: 26%; height: 8px; transform: translateX(-50%);
     background: linear-gradient(90deg, #8a5a1e, #f3c766, #8a5a1e); border-radius: 2px 2px 0 0;
   }
-  .ornament.photo { width: 13%; aspect-ratio: 1; left: 33.6%; top: 42.4%; filter: brightness(1.25) contrast(1.1); }
-  .ornament.moomin { width: 12%; aspect-ratio: 1; left: 65%; top: 54.6%; }
+  .ornament.moomin { width: 13%; aspect-ratio: 1; left: 64%; top: 50%; }
 
-  .bell {
-    position: absolute; left: 33%; top: 18.5%; width: 14%; transform: translateX(-50%);
-    filter: drop-shadow(0 0 6px rgba(243,199,102,.8));
-    animation: swing 2.4s ease-in-out infinite; transform-origin: top center; cursor: pointer;
+  /* boule en verre vert sapin avec le Krillion doré dedans */
+  .ornament.krill {
+    width: 13%; aspect-ratio: 1; left: 33%; top: 47%;
+    background: radial-gradient(circle at 35% 30%, #3f8a5c 0%, #174b2e 55%, #0b2a19 100%);
+    animation: swing 2.6s ease-in-out infinite; transform-origin: 50% -8px;
   }
-  .bell img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
-  @keyframes swing { 0%, 100% { transform: translateX(-50%) rotate(-10deg); } 50% { transform: translateX(-50%) rotate(10deg); } }
+  .ornament.krill img { position: absolute; inset: 14%; width: 72%; image-rendering: pixelated; }
+  @keyframes swing { 0%, 100% { transform: translate(-50%, -50%) rotate(-8deg); } 50% { transform: translate(-50%, -50%) rotate(8deg); } }
 
-  /* zone cliquable posée sur l'enveloppe de l'illustration */
-  .env-hotspot {
-    position: absolute; left: 38.7%; top: 79.8%; width: 22.1%; height: 11.3%;
-    border: 0; padding: 0; background: none; cursor: pointer; border-radius: 6px;
-    animation: beckon 2.2s ease-in-out infinite;
+  /* la lettre : un vrai élément de la scène, l'adresse est écrite sur le papier */
+  .letter-el {
+    position: absolute; left: 50%; bottom: 0; width: 46%; z-index: 5;
+    border: 0; padding: 0; background: none; cursor: pointer;
+    transform: translateX(-46%) rotate(-5deg);
+    animation: beckon 2.4s ease-in-out infinite;
   }
-  @keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(243,199,102,0); } 50% { box-shadow: 0 0 18px 6px rgba(243,199,102,.55); } }
-  .env-hotspot span {
-    position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; white-space: nowrap;
-    font-family: "Caveat", cursive; font-size: clamp(.6rem, 2.8vw, .9rem); color: #5a3412;
+  .letter-el img { width: 100%; display: block; }
+  @keyframes beckon {
+    0%, 100% { filter: drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 0 0 rgba(255,214,120,0)); }
+    50%      { filter: drop-shadow(0 10px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(255,214,120,.95)); }
   }
+  /* texte posé sur la moitié basse vierge de l'enveloppe, encre qui se fond dans le papier */
+  .address {
+    position: absolute; left: 14%; right: 14%; top: 64%; text-align: center; white-space: nowrap;
+    font-family: "Caveat", cursive; font-weight: 600; color: var(--paper-ink);
+    font-size: var(--addr, 1rem); line-height: 1; mix-blend-mode: multiply; opacity: .9;
+    transform: rotate(-1.5deg);
+  }
+  .letter-el .address { --addr: clamp(.8rem, 4.2vw, 1.25rem); }
 
-  /* l'enveloppe agrandie (découpée de l'illustration) */
+  /* l'enveloppe agrandie */
   #envelope-big {
     display: none; position: fixed; left: 50%; top: 50%; z-index: 60; cursor: pointer;
-    width: min(86vw, 420px); transform: translate(-50%, -50%);
-    animation: popin .5s cubic-bezier(.2,.8,.2,1);
+    width: min(90vw, 460px); transform: translate(-50%, -50%) rotate(-3deg);
+    animation: popin .5s cubic-bezier(.2,.8,.2,1); border: 0; padding: 0; background: none;
   }
   #envelope-big.show { display: block; }
-  #envelope-big img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
-  #envelope-big .to {
-    position: absolute; left: 0; right: 0; bottom: 9%; text-align: center;
-    font-family: "Caveat", cursive; font-size: clamp(1.3rem, 6vw, 1.9rem); color: #6e441c;
+  #envelope-big img { width: 100%; display: block; filter: drop-shadow(0 24px 40px rgba(0,0,0,.6)); }
+  #envelope-big .address { --addr: clamp(1.6rem, 8vw, 2.4rem); }
+  #envelope-big .tap {
+    position: absolute; left: 0; right: 0; top: 102%; text-align: center; transform: rotate(3deg);
+    font-family: "Caveat", cursive; font-size: 1.35rem; color: var(--gold);
   }
-  #envelope-big .tap { position: absolute; left: 0; right: 0; top: 104%; text-align: center; font-family: "Caveat", cursive; font-size: 1.3rem; color: #d9a441; }
   #envelope-big.open { animation: openout .6s ease forwards; }
-  @keyframes popin { from { transform: translate(-50%, -30%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-  @keyframes openout { to { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
+  @keyframes popin { from { transform: translate(-50%, -20%) rotate(-12deg) scale(.35); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-3deg) scale(1); opacity: 1; } }
+  @keyframes openout { to { transform: translate(-50%, -50%) rotate(0) scale(1.15); opacity: 0; } }
 
   #tree-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(5,15,10,.75);
+    display: none; position: fixed; inset: 0; background: rgba(15,7,2,.72);
     z-index: 55; animation: fadein .3s ease;
   }
   #tree-backdrop.show { display: block; }
 
-  #letter-panel { display: none; }
+  /* lettre ouverte */
+  #letter-panel { display: none; width: 100%; }
+  #letter-panel .panel { padding: 18px 16px 20px; }
+  #countdown { font-family: "Playfair Display", serif; font-size: 1.9rem; font-weight: 700; margin: 0 0 2px; color: var(--gold); }
+  #countdown .unit { font-size: 1rem; opacity: .75; font-weight: 400; margin: 0 10px 0 4px; font-family: "Georgia", serif; color: var(--ink); }
+  .meet { margin: 0 0 16px; font-family: "Caveat", cursive; font-size: 1.3rem; color: var(--ink); }
+  .letter {
+    background: var(--paper); border: 1px solid #d9a441;
+    border-radius: 4px; padding: 24px 20px; text-align: left; line-height: 1.7;
+    font-size: 1.05rem; white-space: pre-wrap; color: #2a1d06;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
 
   .lightbox {
-    display: none; position: fixed; inset: 0; z-index: 70; background: rgba(5,15,10,.85);
+    display: none; position: fixed; inset: 0; z-index: 70; background: rgba(15,7,2,.85);
     align-items: center; justify-content: center; padding: 30px; animation: fadein .25s ease;
   }
   .lightbox.show { display: flex; }
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 
   @media (prefers-reduced-motion: reduce) {
-    .lights span, .bell, .env-hotspot { animation: none !important; }
-    #reveal, #tree-backdrop, .lightbox { animation: none !important; }
+    .krill, .star, .letter-el { animation: none !important; }
+    #reveal, #tree-backdrop, .lightbox, #envelope-big { animation: none !important; }
   }
 </style>
 </head>
 <body>
 
+<div id="chalet"></div>
+
 <div class="screen" id="game-screen">
-  <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <h1>Une petite énigme pour toi</h1>
   <p class="sub">Trouve le mot (en anglais) pour ouvrir ta carte</p>
-  <div id="board"></div>
-  <div id="message"></div>
-  <div id="keyboard"></div>
+  <div class="panel">
+    <div id="board"></div>
+    <div id="message"></div>
+    <div id="keyboard"></div>
+  </div>
 </div>
 
 <div class="screen" id="reveal">
-  <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <h1>Joyeux Noël mon cœur</h1>
 
   <div id="tree-scene">
-    <img class="scene-img" src="assets/scene.jpg" alt="Sapin de Noël décoré, cadeaux, couple en pain d'épice et boîte de pastéis de nata">
-    <div class="bell" id="bell" title="Krillion"><img src="assets/krillion.png" alt="Krillion doré"></div>
-    <button class="ornament photo" id="orn-photo" aria-label="Notre photo" style="background-image:url('assets/couple.jpg')"></button>
+    <img class="el el-tree" src="assets/tree.webp" alt="Sapin de Noël décoré">
+    <button class="star" id="star" aria-label="Notre photo"></button>
+    <button class="ornament krill" id="bell" aria-label="Krillion"><img src="assets/krillion.png" alt=""></button>
     <button class="ornament moomin" id="orn-moomin" aria-label="Les Moomins" style="background-image:url('assets/moomin.jpg')"></button>
-    <button class="env-hotspot" id="envelope" aria-label="Ouvrir la lettre"><span>To my future wife</span></button>
+    <img class="el el-gifts" src="assets/gifts.webp" alt="Cadeaux">
+    <img class="el el-box" src="assets/box.webp" alt="Boîte de pastéis de nata Manteigaria">
+    <img class="el el-ginger" src="assets/ginger.webp" alt="Couple en pain d'épice main dans la main">
+    <button class="letter-el" id="envelope" aria-label="Ouvrir la lettre">
+      <img src="assets/envelope.webp" alt="">
+      <span class="address">To my future wife</span>
+    </button>
   </div>
-  <p class="hint" id="hint">Touche les boules… puis la lettre</p>
 
-  <div id="letter-panel">
+  <div id="letter-panel"><div class="panel">
     <div id="countdown"></div>
-    <div class="meet">📍 Gare de Belleville-en-Beaujolais</div>
+    <div class="meet">31 décembre, 11h · Gare de Belleville-en-Beaujolais</div>
     <div class="letter" id="letter-text">Joyeux noël mon cœur !
 
 Ceci est juste un petit cadeau pour toi, c'est pas le vrai, promis — et je n'y ai pas passé beaucoup de temps (j'ai un ami Claude qui m'a beaucoup aidé). Je t'ai fait cette carte car je sais que tu adoreras recevoir quelque chose fait par moi.
@@ -209,11 +240,11 @@ Ton Amoureux,
 Julien
 
 I love you forever & always.</div>
-  </div>
+  </div></div>
 </div>
 
 <div id="tree-backdrop"></div>
-<div id="envelope-big"><img src="assets/envelope.png" alt=""><div class="to">To my future wife</div><div class="tap">touche pour ouvrir</div></div>
+<button id="envelope-big" aria-label="Ouvrir la lettre"><img src="assets/envelope.webp" alt=""><span class="address">To my future wife</span><span class="tap">touche pour l'ouvrir</span></button>
 <div class="lightbox" id="lightbox"><img id="lightbox-img" src=""></div>
 
 
@@ -311,7 +342,7 @@ function submitGuess() {
   const guess = currentGuess;
 
   if (guess === EASTER_EGG) {
-    showMessage("😏 pas si vite... on sait très bien ce qu'il faudrait pour ça. Trop tôt 💍", 3500);
+    showMessage("Pas si vite… on sait très bien ce qu'il faudrait pour ça. Trop tôt !", 3500);
   }
 
   // evaluate (wordle logic, handles duplicate letters)
@@ -352,7 +383,7 @@ function submitGuess() {
     setTimeout(openCard, 900);
   } else if (guesses.length === MAX_GUESSES) {
     gameOver = true;
-    setTimeout(() => showMessage("Dernier indice : pense à ce que tu ressens pour moi 😉 (recharge la page pour retenter)", 6000), 700);
+    setTimeout(() => showMessage("Dernier indice : pense à ce que tu ressens pour moi (recharge la page pour retenter)", 6000), 700);
   }
 }
 
@@ -371,17 +402,19 @@ function openLightbox(src) {
   lightbox.classList.add("show");
 }
 lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
-document.getElementById("orn-photo").addEventListener("click", () => openLightbox("assets/couple.jpg"));
+document.getElementById("star").addEventListener("click", () => openLightbox("assets/couple.jpg"));
 document.getElementById("orn-moomin").addEventListener("click", () => openLightbox("assets/moomin.jpg"));
 document.getElementById("bell").addEventListener("click", (e) => {
-  e.currentTarget.style.animationDuration = "0.3s";
-  setTimeout(() => (e.currentTarget.style.animationDuration = "2.4s"), 1200);
+  const el = e.currentTarget; // currentTarget est null une fois l'événement terminé
+  el.style.animationDuration = "0.3s";
+  setTimeout(() => (el.style.animationDuration = ""), 1200);
 });
 
 // --- Enveloppe : 1er toucher = elle se rapproche, 2e toucher = elle s'ouvre ---
 const backdrop = document.getElementById("tree-backdrop");
 const bigEnv = document.getElementById("envelope-big");
-document.getElementById("envelope").addEventListener("click", () => {
+document.getElementById("envelope").addEventListener("click", (e) => {
+  e.currentTarget.style.visibility = "hidden"; // c'est elle qui « vient » au centre
   bigEnv.classList.add("show");
   backdrop.classList.add("show");
 });
@@ -391,7 +424,6 @@ bigEnv.addEventListener("click", () => {
     bigEnv.style.display = "none";
     backdrop.classList.remove("show");
     document.getElementById("tree-scene").style.display = "none";
-    document.getElementById("hint").style.display = "none";
     document.getElementById("letter-panel").style.display = "block";
     scrollTo(0, 0);
     startCountdown();
@@ -404,7 +436,7 @@ function startCountdown() {
   const el = document.getElementById("countdown");
   function tick() {
     const diff = target - Date.now();
-    if (diff <= 0) { el.innerHTML = "C'est aujourd'hui ! 🚂"; return; }
+    if (diff <= 0) { el.innerHTML = "C'est aujourd'hui !"; return; }
     const d = Math.floor(diff / 86400000);
     const h = Math.floor(diff % 86400000 / 3600000);
     const m = Math.floor(diff % 3600000 / 60000);
