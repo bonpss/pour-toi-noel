@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Pour toi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Great+Vibes&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #f6ecd9; --gold: #e0ae4f; --wood-dark: rgba(34, 17, 6, .78); --pine: #2f7a4f;
     --paper: #f6ecd9; --paper-ink: #3a220c;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { height: 100%; }
+  html { height: 100%; overflow-x: hidden; } /* le sapin dépasse un peu des bords exprès */
   body {
     margin: 0; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
     font-family: "Georgia", "Times New Roman", serif; color: var(--ink);
@@ -85,7 +85,21 @@
     min-height: calc(100dvh - 32px); animation: fadein 1s ease;
   }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
-  #reveal > h1 { margin-top: 8px; }
+  /* titre : « Joyeux Noël » en calligraphie dorée, « mon cœur » entre deux filets */
+  .title { margin: 4px 0 0; line-height: 1; position: relative; z-index: 6; }
+  .title .big {
+    display: block; font-family: "Great Vibes", cursive; font-weight: 400; font-size: clamp(3.1rem, 15vw, 4.4rem);
+    background: linear-gradient(180deg, #fff3c4 0%, #f1c560 45%, #b77a22 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 2px rgba(40,18,2,.9)) drop-shadow(0 0 14px rgba(255,200,100,.45));
+    padding: 0 .15em; text-shadow: none;
+  }
+  .title .small {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: -2px;
+    font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; font-size: clamp(1.05rem, 4.8vw, 1.3rem);
+    color: var(--ink); letter-spacing: .08em; text-shadow: 0 1px 3px rgba(0,0,0,1), 0 0 12px rgba(0,0,0,.8);
+  }
+
 
   /* la scène garde un ratio fixe, tous les éléments sont placés en % */
   #tree-scene {
@@ -94,7 +108,7 @@
   .el { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none;
         filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
   .tree-wrap {
-    position: absolute; left: 50%; bottom: 12%; width: 96%; aspect-ratio: 900 / 1224; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 8%; width: 112%; aspect-ratio: 900 / 1224; transform: translateX(-50%);
   }
   .el-tree { left: 0; top: 0; width: 100%; }
   .el-gifts    { left: 4%;  bottom: 8%;  width: 38%; z-index: 1; }
@@ -125,14 +139,19 @@
 
   /* étoile au sommet avec notre photo */
   .star {
-    position: absolute; left: 50%; top: -9.1%; width: 34.3%; aspect-ratio: 1; transform: translateX(-50%);
+    position: absolute; left: 50%; top: -12%; width: 38%; aspect-ratio: 1; transform: translateX(-50%);
     border: 0; padding: 0; background: none; cursor: pointer; z-index: 4;
     filter: drop-shadow(0 0 10px rgba(243,199,102,.9)) drop-shadow(0 0 22px rgba(243,199,102,.45));
     animation: glow 3s ease-in-out infinite;
   }
   .star::before, .star::after { content: ""; position: absolute; clip-path: var(--star); }
   .star::before { inset: 0; background: linear-gradient(135deg, #fff1b8, #e0ae4f 45%, #9a6418); }
-  .star::after  { inset: 9%; background: url("assets/couple.jpg") center 30% / cover; filter: brightness(1.6) contrast(1.05); }
+  .star::after  {
+    clip-path: none; left: 21%; top: 27%; width: 58%; aspect-ratio: 1; border-radius: 50%;
+    background: url("assets/couple.jpg") 57% 36% / 190% auto no-repeat, #ddd;
+    box-shadow: 0 0 0 3px #fff1b8, 0 0 0 5px #9a6418, inset 0 0 10px rgba(0,0,0,.35);
+    filter: contrast(1.08);
+  }
   .star { --star: polygon(50% 0%, 61.8% 35.4%, 100% 38.2%, 69.1% 61.8%, 80.9% 100%, 50% 76.4%, 19.1% 100%, 30.9% 61.8%, 0% 38.2%, 38.2% 35.4%); }
   @keyframes glow { 50% { filter: drop-shadow(0 0 16px rgba(243,199,102,1)) drop-shadow(0 0 30px rgba(243,199,102,.6)); } }
 
@@ -245,7 +264,7 @@
 </div>
 
 <div class="screen" id="reveal">
-  <h1>Joyeux Noël mon cœur</h1>
+  <h1 class="title"><span class="big">Joyeux Noël</span><span class="small">mon cœur</span></h1>
 
   <div id="tree-scene">
     <div class="tree-wrap">
@@ -268,6 +287,7 @@
   <div id="letter-panel">
     <div class="letter" id="letter-text">
       <p class="date">Noël 2026</p>
+      <p class="hello">Joyeux Noël mon cœur !</p>
       <p>Ceci est juste un petit cadeau pour toi, c'est pas le vrai, promis — et je n'y ai pas passé beaucoup de temps (j'ai un ami Claude qui m'a beaucoup aidé). Je t'ai fait cette carte car je sais que tu adoreras recevoir quelque chose fait par moi.</p>
       <p>Au moment où j'écris cela, je ne sais pas si tu auras déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient.</p>
       <p>Je te l'ai sûrement déjà dit, mais tu es la plus belle chose qui me soit arrivée. J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.</p>
@@ -462,6 +482,7 @@ bigEnv.addEventListener("click", () => {
     bigEnv.style.display = "none";
     backdrop.classList.remove("show");
     document.getElementById("tree-scene").style.display = "none";
+    document.querySelector("#reveal .title").style.display = "none"; // la lettre dit déjà Joyeux Noël
     document.getElementById("letter-panel").style.display = "block";
     scrollTo(0, 0);
   }, 600);
