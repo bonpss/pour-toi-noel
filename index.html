@@ -89,11 +89,14 @@
 
   /* la scène garde un ratio fixe, tous les éléments sont placés en % */
   #tree-scene {
-    position: relative; width: min(100%, calc((100dvh - 100px) * 0.78)); aspect-ratio: 0.78; margin: 0 auto;
+    position: relative; width: min(100%, calc((100dvh - 90px) * 0.6)); aspect-ratio: 0.6; margin: 0 auto;
   }
   .el { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none;
         filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
-  .el-tree     { left: 50%; bottom: 15%; width: 70%; transform: translateX(-50%); }
+  .tree-wrap {
+    position: absolute; left: 50%; bottom: 12%; width: 96%; aspect-ratio: 900 / 1224; transform: translateX(-50%);
+  }
+  .el-tree { left: 0; top: 0; width: 100%; }
   .el-gifts    { left: 4%;  bottom: 8%;  width: 38%; z-index: 1; }
   .el-box      { right: 0;  bottom: 11%; width: 36%; z-index: 1; }
   /* décorations accrochées au sapin : un ruban rouge les tient à la branche */
@@ -106,8 +109,12 @@
     content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 14%;
     background: #b3202a; transform: translateX(-50%);
   }
-  .hang-ginger { left: 39%; top: 55.5%; width: 20%; }
-  .hang-cane   { left: 60%; top: 26%; width: 7.5%; animation-delay: -1.1s; }
+  .hang-ginger { left: 34.3%; top: 60.3%; width: 28.6%; }
+  .hang-cane   { left: 64.3%; top: 20.5%; width: 10.7%; animation-delay: -1.1s; }
+  /* Krillion accroché directement à une branche, liseré sombre pour ressortir sur les boules dorées */
+  .hang-krill  { left: 13%; top: 41%; width: 21%; animation-delay: -2s; }
+  .hang-krill img { image-rendering: pixelated;
+    filter: drop-shadow(0 0 1.5px #1c0d03) drop-shadow(0 0 1.5px #1c0d03) drop-shadow(0 0 8px rgba(255,214,120,.7)) drop-shadow(0 5px 6px rgba(0,0,0,.45)); }
   .hang-cane::before { display: none; } /* la crosse du sucre d'orge sert de crochet */
   @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
@@ -116,7 +123,7 @@
 
   /* étoile au sommet avec notre photo */
   .star {
-    position: absolute; left: 50%; top: 4%; width: 24%; aspect-ratio: 1; transform: translateX(-50%);
+    position: absolute; left: 50%; top: -9.1%; width: 34.3%; aspect-ratio: 1; transform: translateX(-50%);
     border: 0; padding: 0; background: none; cursor: pointer; z-index: 4;
     filter: drop-shadow(0 0 10px rgba(243,199,102,.9)) drop-shadow(0 0 22px rgba(243,199,102,.45));
     animation: glow 3s ease-in-out infinite;
@@ -136,16 +143,8 @@
     content: ""; position: absolute; left: 50%; top: -8px; width: 26%; height: 8px; transform: translateX(-50%);
     background: linear-gradient(90deg, #8a5a1e, #f3c766, #8a5a1e); border-radius: 2px 2px 0 0;
   }
-  .ornament.moomin { width: 13%; aspect-ratio: 1; left: 64%; top: 50%; }
+  .ornament.moomin { width: 18.6%; aspect-ratio: 1; left: 70%; top: 52.9%; }
 
-  /* boule en verre vert sapin avec le Krillion doré dedans */
-  .ornament.krill {
-    width: 13%; aspect-ratio: 1; left: 33%; top: 47%;
-    background: radial-gradient(circle at 35% 30%, #3f8a5c 0%, #174b2e 55%, #0b2a19 100%);
-    animation: swing 2.6s ease-in-out infinite; transform-origin: 50% -8px;
-  }
-  .ornament.krill img { position: absolute; inset: 14%; width: 72%; image-rendering: pixelated; }
-  @keyframes swing { 0%, 100% { transform: translate(-50%, -50%) rotate(-8deg); } 50% { transform: translate(-50%, -50%) rotate(8deg); } }
 
   /* la lettre : un vrai élément de la scène, l'adresse est écrite sur le papier */
   .letter-el {
@@ -212,7 +211,7 @@
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 
   @media (prefers-reduced-motion: reduce) {
-    .krill, .star, .letter-el, .hang { animation: none !important; }
+    .star, .letter-el, .hang { animation: none !important; }
     #reveal, #tree-backdrop, .lightbox, #envelope-big { animation: none !important; }
   }
 </style>
@@ -236,14 +235,16 @@
   <h1>Joyeux Noël mon cœur</h1>
 
   <div id="tree-scene">
-    <img class="el el-tree" src="assets/tree.webp" alt="Sapin de Noël décoré">
-    <button class="star" id="star" aria-label="Notre photo"></button>
-    <button class="ornament krill" id="bell" aria-label="Krillion"><img src="assets/krillion.png" alt=""></button>
-    <button class="ornament moomin" id="orn-moomin" aria-label="Les Moomins" style="background-image:url('assets/moomin.jpg')"></button>
+    <div class="tree-wrap">
+      <img class="el el-tree" src="assets/tree.webp" alt="Sapin de Noël décoré">
+      <button class="star" id="star" aria-label="Notre photo"></button>
+      <button class="ornament moomin" id="orn-moomin" aria-label="Les Moomins" style="background-image:url('assets/moomin.jpg')"></button>
+      <div class="hang hang-cane"><img src="assets/cane.webp" alt="Sucre d'orge"></div>
+      <div class="hang hang-krill" id="bell" role="button" aria-label="Krillion"><img src="assets/krillion.png" alt="Krillion doré"></div>
+      <div class="hang hang-ginger"><img src="assets/ginger.webp" alt="Couple en pain d'épice main dans la main"></div>
+    </div>
     <img class="el el-gifts" src="assets/gifts.webp" alt="Cadeaux">
     <img class="el el-box" src="assets/box.webp" alt="Boîte de pastéis de nata Manteigaria">
-    <div class="hang hang-cane"><img src="assets/cane.webp" alt="Sucre d'orge"></div>
-    <div class="hang hang-ginger"><img src="assets/ginger.webp" alt="Couple en pain d'épice main dans la main"></div>
     <button class="letter-el" id="envelope" aria-label="Ouvrir la lettre">
       <img src="assets/envelope.webp" alt="">
       <span class="address">To my future wife</span>
