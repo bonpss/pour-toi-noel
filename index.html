@@ -17,7 +17,7 @@
     margin: 0; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
     font-family: "Georgia", "Times New Roman", serif; color: var(--ink);
     display: flex; align-items: center; justify-content: center;
-    padding: 12px; overflow-x: hidden; background: #2a1306;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); overflow-x: hidden; background: #2a1306;
   }
   /* le chalet est le décor de toute la page ; voile sombre pour la lisibilité */
   #chalet {
@@ -39,7 +39,7 @@
   }
 
   /* Wordle board */
-  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 4px auto 0; width: 290px; max-width: 76vw; }
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 4px auto 0; width: min(290px, 76vw, calc((100dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .83)); }
   .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .tile {
     aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
@@ -82,7 +82,9 @@
   /* ---------- Scène après le Wordle : éléments séparés posés dans le chalet ---------- */
   #reveal {
     display: none; flex-direction: column; justify-content: space-between; align-items: center;
-    min-height: calc(100dvh - 32px); animation: fadein 1s ease;
+    height: calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    animation: fadein 1s ease;
   }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
   /* titre : « Joyeux Noël » en calligraphie dorée, « mon cœur » entre deux filets */
@@ -103,12 +105,12 @@
 
   /* la scène garde un ratio fixe, tous les éléments sont placés en % */
   #tree-scene {
-    position: relative; width: min(100%, calc((100dvh - 90px) * 0.6)); aspect-ratio: 0.6; margin: 0 auto;
+    position: relative; flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; aspect-ratio: 0.52; margin: 0 auto;
   }
   .el { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none;
         filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
   .tree-wrap {
-    position: absolute; left: 50%; bottom: 8%; width: 112%; aspect-ratio: 900 / 1224; transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: 7%; width: 112%; aspect-ratio: 900 / 1224; transform: translateX(-50%);
   }
   .el-tree { left: 0; top: 0; width: 100%; }
   .el-gifts    { left: 4%;  bottom: 8%;  width: 38%; z-index: 1; }
@@ -137,23 +139,21 @@
   /* neige derrière la vitre : canvas plein écran, dessiné seulement dans les carreaux */
   #snow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
-  /* étoile au sommet avec notre photo */
+  /* étoile au sommet : cadre doré (star.webp, centre transparent) posé sur notre photo ronde */
   .star {
-    position: absolute; left: 50%; top: -12%; width: 38%; aspect-ratio: 1; transform: translateX(-50%);
+    position: absolute; left: 50%; top: -19%; width: 36%; aspect-ratio: 600 / 586; transform: translateX(-50%);
     border: 0; padding: 0; background: none; cursor: pointer; z-index: 4;
-    filter: drop-shadow(0 0 10px rgba(243,199,102,.9)) drop-shadow(0 0 22px rgba(243,199,102,.45));
+    filter: drop-shadow(0 0 8px rgba(243,199,102,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.5));
     animation: glow 3s ease-in-out infinite;
   }
-  .star::before, .star::after { content: ""; position: absolute; clip-path: var(--star); }
-  .star::before { inset: 0; background: linear-gradient(135deg, #fff1b8, #e0ae4f 45%, #9a6418); }
-  .star::after  {
-    clip-path: none; left: 21%; top: 27%; width: 58%; aspect-ratio: 1; border-radius: 50%;
+  .star::before, .star::after { content: ""; position: absolute; }
+  /* ouverture ronde mesurée dans star.webp : 29% / 27.6%, 41% de large ; +1% pour ne laisser aucun jour */
+  .star::before {
+    left: 28.4%; top: 27%; width: 42.4%; aspect-ratio: 1; border-radius: 50%;
     background: url("assets/couple.jpg") 57% 36% / 190% auto no-repeat, #ddd;
-    box-shadow: 0 0 0 3px #fff1b8, 0 0 0 5px #9a6418, inset 0 0 10px rgba(0,0,0,.35);
-    filter: contrast(1.08);
   }
-  .star { --star: polygon(50% 0%, 61.8% 35.4%, 100% 38.2%, 69.1% 61.8%, 80.9% 100%, 50% 76.4%, 19.1% 100%, 30.9% 61.8%, 0% 38.2%, 38.2% 35.4%); }
-  @keyframes glow { 50% { filter: drop-shadow(0 0 16px rgba(243,199,102,1)) drop-shadow(0 0 30px rgba(243,199,102,.6)); } }
+  .star::after { inset: 0; background: url("assets/star.webp") center / 100% 100% no-repeat; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 16px rgba(243,199,102,1)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); } }
 
   .ornament {
     position: absolute; border: 0; padding: 0; cursor: pointer; border-radius: 50%; z-index: 2;
@@ -304,7 +304,7 @@
 
 
 <script>
-const ANSWER = "ADORE";
+const ANSWER = "MERRY";
 const EASTER_EGG = "CRANE";
 const MAX_GUESSES = 6;
 let currentGuess = "";
@@ -441,7 +441,7 @@ function submitGuess() {
     setTimeout(openCard, 900);
   } else if (guesses.length === MAX_GUESSES) {
     gameOver = true;
-    setTimeout(() => showMessage("Dernier indice : pense à ce que tu ressens pour moi (recharge la page pour retenter)", 6000), 700);
+    setTimeout(() => showMessage("Dernier indice : c'est ce qu'on se souhaite à Noël, en anglais (recharge la page pour retenter)", 6000), 700);
   }
 }
 
