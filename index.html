@@ -70,7 +70,7 @@
   #message.show { opacity: 1; }
 
   /* Reveal */
-  #reveal { display: none; animation: fadein 1s ease; flex-direction: column; justify-content: space-evenly; min-height: calc(100dvh - 48px); }
+  #reveal { display: none; animation: fadein 1s ease; flex-direction: column; justify-content: center; gap: 6px; min-height: calc(100dvh - 48px); }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
   #countdown { font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; margin: 18px 0 4px; letter-spacing: .5px; color: #d9a441; }
   #countdown .unit { font-size: 1rem; opacity: .7; font-weight: 400; margin: 0 10px 0 4px; font-family: "Georgia", serif; color: #f6ecd9;}
@@ -84,79 +84,70 @@
   .snow { position: fixed; top: -10px; background: #f6ecd9; border-radius: 50%; opacity: .55; animation: fall linear infinite; pointer-events:none; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
-  /* Tree scene */
-  #tree-scene { position: relative; height: 360px; width: 280px; margin: 8px auto 0; transform-origin: top center; }
-  .hint { font-family: "Caveat", cursive; font-size: 1.25rem; color: #d9a441; opacity: .85; margin-top: 6px; transition: opacity .4s; }
-  .tree-svg {
-    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-    filter: drop-shadow(0 10px 16px rgba(0,0,0,.4));
-    pointer-events: none;
+  /* Scène illustrée : l'image fixe le ratio, les éléments cliquables sont placés en % */
+  body.revealed { background: #03200f; }
+  #tree-scene {
+    position: relative; margin: 0 auto;
+    width: min(100vw, calc((100dvh - 190px) * 0.75)); aspect-ratio: 1086 / 1448;
   }
+  .scene-img {
+    width: 100%; height: 100%; display: block; pointer-events: none; user-select: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  .hint { font-family: "Caveat", cursive; font-size: 1.3rem; color: #d9a441; opacity: .9; margin: 4px 0 0; }
 
   .ornament {
     position: absolute; border: 0; padding: 0; cursor: pointer; border-radius: 50%;
-    background-size: cover; background-position: center;
-    box-shadow: 0 0 0 3px #d9a441, 0 4px 10px rgba(0,0,0,.4);
-    transition: transform .2s; -webkit-tap-highlight-color: transparent;
+    background-size: cover; background-position: center; transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px #f6ecd9, 0 0 0 4px #c9932f, 0 0 14px 4px rgba(243,199,102,.45), 0 6px 12px rgba(0,0,0,.5);
+    transition: transform .2s;
   }
-  .ornament:active { transform: scale(.94); }
-  .ornament.photo {
-    width: 54px; height: 54px; top: 204px; left: 66px;
-    box-shadow: 0 0 0 3px #f6ecd9, 0 0 0 6px #d9a441, 0 4px 10px rgba(0,0,0,.5);
-    filter: brightness(1.3) contrast(1.12);
+  .ornament:active { transform: translate(-50%, -50%) scale(.94); }
+  /* petit crochet doré au-dessus de chaque boule-photo */
+  .ornament::before {
+    content: ""; position: absolute; left: 50%; top: -9px; width: 26%; height: 9px; transform: translateX(-50%);
+    background: linear-gradient(90deg, #8a5a1e, #f3c766, #8a5a1e); border-radius: 2px 2px 0 0;
   }
-  .ornament.moomin { width: 50px; height: 50px; top: 128px; left: 150px; }
+  .ornament.photo { width: 13%; aspect-ratio: 1; left: 33.6%; top: 42.4%; filter: brightness(1.25) contrast(1.1); }
+  .ornament.moomin { width: 12%; aspect-ratio: 1; left: 65%; top: 54.6%; }
 
   .bell {
-    position: absolute; top: 52px; left: 122px; font-size: 1.6rem;
-    filter: drop-shadow(0 0 6px #d9a441);
-    animation: swing 2.4s ease-in-out infinite;
-    transform-origin: top center; cursor: pointer; background: none; border: none;
+    position: absolute; left: 85%; top: 29%; width: 19%; transform: translateX(-50%);
+    filter: drop-shadow(0 0 6px rgba(243,199,102,.8));
+    animation: swing 2.4s ease-in-out infinite; transform-origin: top center; cursor: pointer;
   }
-  @keyframes swing { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+  .bell img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  @keyframes swing { 0%, 100% { transform: translateX(-50%) rotate(-10deg); } 50% { transform: translateX(-50%) rotate(10deg); } }
 
-  .nata-box {
-    position: absolute; bottom: 4px; left: 24px; width: 76px; padding: 8px 6px 6px;
-    background: repeating-linear-gradient(0deg, #a8672c 0 4px, #935c27 4px 8px);
-    border: 1px solid #6e441c; border-radius: 3px;
-    text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,.35);
+  /* zone cliquable posée sur l'enveloppe de l'illustration */
+  .env-hotspot {
+    position: absolute; left: 37.3%; top: 79.1%; width: 24.2%; height: 12.4%;
+    border: 0; padding: 0; background: none; cursor: pointer; border-radius: 6px;
+    animation: beckon 2.2s ease-in-out infinite;
   }
-  .nata-box .tarts { display: flex; justify-content: center; gap: 3px; margin-bottom: 4px; }
-  .nata-box .tart {
-    width: 16px; height: 16px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff3d6 0%, #f3d99b 35%, #d9a441 65%, #8a5a1e 100%);
-    box-shadow: inset 0 -2px 2px rgba(0,0,0,.35);
+  @keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(243,199,102,0); } 50% { box-shadow: 0 0 18px 6px rgba(243,199,102,.55); } }
+  .env-hotspot span {
+    position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; white-space: nowrap;
+    font-family: "Caveat", cursive; font-size: clamp(.5rem, 2.3vw, .8rem); color: #6e441c;
   }
-  .nata-box span.label { font-family: "Caveat", cursive; font-size: .85rem; color: #fff6e8; }
 
-  .envelope {
-    position: absolute; bottom: 6px; right: 14px; width: 68px; height: 46px;
-    background: #efd9a0; border: 1px solid #b88a3a; border-radius: 3px;
-    cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,.35);
-    transition: all .6s cubic-bezier(.4,0,.2,1); z-index: 5;
+  /* l'enveloppe agrandie (découpée de l'illustration) */
+  #envelope-big {
+    display: none; position: fixed; left: 50%; top: 50%; z-index: 60; cursor: pointer;
+    width: min(86vw, 420px); transform: translate(-50%, -50%);
+    animation: popin .5s cubic-bezier(.2,.8,.2,1);
   }
-  .envelope::before {
-    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, transparent 49%, #d9c182 50%), linear-gradient(-135deg, transparent 49%, #d9c182 50%);
-    transition: transform .5s; transform-origin: top center;
+  #envelope-big.show { display: block; }
+  #envelope-big img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  #envelope-big .to {
+    position: absolute; left: 0; right: 0; bottom: 9%; text-align: center;
+    font-family: "Caveat", cursive; font-size: clamp(1.3rem, 6vw, 1.9rem); color: #6e441c;
   }
-  .envelope .seal {
-    position: absolute; top: 14px; left: 50%; transform: translate(-50%, 0);
-    width: 20px; height: 20px; background: #a8222b; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-size: .7rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,.4); transition: opacity .3s; z-index: 2;
-  }
-  .envelope .label {
-    position: absolute; bottom: 4px; left: 0; right: 0; text-align: center;
-    font-family: "Caveat", cursive; font-size: .6rem; color: #6e441c; z-index: 1;
-  }
-  .envelope.near .label { font-size: .5rem; }
-  .envelope.near {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(2.6);
-    z-index: 60;
-  }
-  .envelope.open .seal { opacity: 0; }
-  .envelope.open::before { transform: rotateX(140deg) translateY(-6px); }
+  #envelope-big .tap { position: absolute; left: 0; right: 0; top: 104%; text-align: center; font-family: "Caveat", cursive; font-size: 1.3rem; color: #d9a441; }
+  #envelope-big.open { animation: openout .6s ease forwards; }
+  @keyframes popin { from { transform: translate(-50%, -30%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes openout { to { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
 
   #tree-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(5,15,10,.75);
@@ -174,7 +165,7 @@
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 
   @media (prefers-reduced-motion: reduce) {
-    .lights span, .bell, .snow { animation: none !important; }
+    .lights span, .bell, .snow, .env-hotspot { animation: none !important; }
     #reveal, #tree-backdrop, .lightbox { animation: none !important; }
   }
 </style>
@@ -195,51 +186,13 @@
   <h1>Joyeux Noël mon amour</h1>
 
   <div id="tree-scene">
-    <svg class="tree-svg" width="260" height="354" viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="pt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3a8a5a"/><stop offset="100%" stop-color="#1e5c3a"/></linearGradient>
-        <linearGradient id="pm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2f7a4f"/><stop offset="100%" stop-color="#174b2e"/></linearGradient>
-        <linearGradient id="pb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#256b43"/><stop offset="100%" stop-color="#0f3d27"/></linearGradient>
-        <linearGradient id="trunkg" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#6e4a2c"/>
-          <stop offset="100%" stop-color="#4a301a"/>
-        </linearGradient>
-        <linearGradient id="krillg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#f3c766"/>
-          <stop offset="100%" stop-color="#c9872e"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="110" cy="272" rx="50" ry="9" fill="#000" opacity=".25"/>
-      <rect x="100" y="232" width="20" height="36" rx="3" fill="url(#trunkg)" stroke="#3a2614" stroke-width="1.5"/>
-      <g fill="url(#pb)">
-        <path d="M110,128 L24,212 L196,212 Z"/>
-        <circle cx="45" cy="215" r="24"/><circle cx="71" cy="215" r="24"/><circle cx="97" cy="215" r="24"/>
-        <circle cx="123" cy="215" r="24"/><circle cx="149" cy="215" r="24"/><circle cx="175" cy="215" r="24"/>
-      </g>
-      <g fill="url(#pm)">
-        <path d="M110,72 L42,148 L178,148 Z"/>
-        <circle cx="60" cy="150" r="20"/><circle cx="80" cy="150" r="20"/><circle cx="100" cy="150" r="20"/>
-        <circle cx="120" cy="150" r="20"/><circle cx="140" cy="150" r="20"/><circle cx="160" cy="150" r="20"/>
-      </g>
-      <g fill="url(#pt)">
-        <path d="M110,26 L60,94 L160,94 Z"/>
-        <circle cx="75" cy="95" r="16"/><circle cx="92.5" cy="95" r="16"/><circle cx="110" cy="95" r="16"/>
-        <circle cx="127.5" cy="95" r="16"/><circle cx="145" cy="95" r="16"/>
-      </g>
-      <path d="M 45,232 Q 110,215 175,232" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>
-      <path d="M 58,170 Q 110,156 162,170" fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
-      <path d="M 73,112 Q 110,100 147,112" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
-      <g transform="translate(110,22)">
-        <path d="M0,-14 L4,-4.5 L14,-3.5 L6.5,3.5 L8.5,14 L0,8 L-8.5,14 L-6.5,3.5 L-14,-3.5 L-4,-4.5 Z" fill="#f3c766" stroke="#b8822a" stroke-width="1"/>
-      </g>
-    </svg>
-    <div class="bell" id="bell" title="Krillion 🏆"><img src="assets/krillion.png" alt="Krillion doré" width="72" height="72" style="image-rendering: pixelated; display:block"></div>
-    <button class="ornament photo" id="orn-photo" style="background-image:url('assets/couple.png')"></button>
-    <button class="ornament moomin" id="orn-moomin" style="background-image:url('assets/moomin.jpg')"></button>
-    <div class="nata-box"><div class="tarts"><div class="tart"></div><div class="tart"></div><div class="tart"></div></div><span class="label">Pastéis de Nata</span></div>
-    <div class="envelope" id="envelope"><div class="seal">❤</div><div class="label">To my future wife</div></div>
+    <img class="scene-img" src="assets/scene.jpg" alt="Sapin de Noël décoré, cadeaux, couple en pain d'épice et boîte de pastéis de nata">
+    <div class="bell" id="bell" title="Krillion"><img src="assets/krillion.png" alt="Krillion doré"></div>
+    <button class="ornament photo" id="orn-photo" aria-label="Notre photo" style="background-image:url('assets/couple.jpg')"></button>
+    <button class="ornament moomin" id="orn-moomin" aria-label="Les Moomins" style="background-image:url('assets/moomin.jpg')"></button>
+    <button class="env-hotspot" id="envelope" aria-label="Ouvrir la lettre"><span>To my future wife</span></button>
   </div>
-  <p class="hint" id="hint">Touche les décorations… puis la lettre ✉</p>
+  <p class="hint" id="hint">Touche les boules… puis la lettre</p>
 
   <div id="letter-panel">
     <div id="countdown"></div>
@@ -262,6 +215,7 @@ I love you forever & always.</div>
 </div>
 
 <div id="tree-backdrop"></div>
+<div id="envelope-big"><img src="assets/envelope.png" alt=""><div class="to">To my future wife</div><div class="tap">touche pour ouvrir</div></div>
 <div class="lightbox" id="lightbox"><img id="lightbox-img" src=""></div>
 
 
@@ -408,17 +362,8 @@ function openCard() {
   document.getElementById("game-screen").style.display = "none";
   const reveal = document.getElementById("reveal");
   reveal.style.display = "flex";
-  fitScene();
-  addEventListener("resize", fitScene);
+  document.body.classList.add("revealed");
   spawnSnow();
-}
-
-// La scène est dessinée en 280x360 puis mise à l'échelle pour remplir l'écran
-function fitScene() {
-  const scene = document.getElementById("tree-scene");
-  const s = Math.min(innerWidth / 280, (innerHeight - 190) / 360);
-  scene.style.transform = `scale(${s})`;
-  scene.style.marginBottom = 360 * (s - 1) + "px";
 }
 
 // --- Ornament lightbox ---
@@ -429,35 +374,31 @@ function openLightbox(src) {
   lightbox.classList.add("show");
 }
 lightbox.addEventListener("click", () => lightbox.classList.remove("show"));
-document.getElementById("orn-photo").addEventListener("click", () => openLightbox("assets/couple.png"));
+document.getElementById("orn-photo").addEventListener("click", () => openLightbox("assets/couple.jpg"));
 document.getElementById("orn-moomin").addEventListener("click", () => openLightbox("assets/moomin.jpg"));
 document.getElementById("bell").addEventListener("click", (e) => {
   e.currentTarget.style.animationDuration = "0.3s";
   setTimeout(() => (e.currentTarget.style.animationDuration = "2.4s"), 1200);
 });
 
-// --- Envelope: 1st click = rapproche, 2nd click = ouvre ---
-const envelope = document.getElementById("envelope");
+// --- Enveloppe : 1er toucher = elle se rapproche, 2e toucher = elle s'ouvre ---
 const backdrop = document.getElementById("tree-backdrop");
-let envelopeStep = 0;
-envelope.addEventListener("click", () => {
-  envelopeStep++;
-  if (envelopeStep === 1) {
-    // sortir l'enveloppe de la scène mise à l'échelle, sinon position:fixed est relatif au transform
-    document.body.appendChild(envelope);
-    envelope.classList.add("near");
-    backdrop.classList.add("show");
-  } else if (envelopeStep === 2) {
-    envelope.classList.add("open");
-    setTimeout(() => {
-      document.getElementById("tree-scene").style.display = "none";
-      document.getElementById("hint").style.display = "none";
-      envelope.style.display = "none";
-      backdrop.classList.remove("show");
-      document.getElementById("letter-panel").style.display = "block";
-      startCountdown();
-    }, 700);
-  }
+const bigEnv = document.getElementById("envelope-big");
+document.getElementById("envelope").addEventListener("click", () => {
+  bigEnv.classList.add("show");
+  backdrop.classList.add("show");
+});
+bigEnv.addEventListener("click", () => {
+  bigEnv.classList.add("open");
+  setTimeout(() => {
+    bigEnv.style.display = "none";
+    backdrop.classList.remove("show");
+    document.getElementById("tree-scene").style.display = "none";
+    document.getElementById("hint").style.display = "none";
+    document.getElementById("letter-panel").style.display = "block";
+    scrollTo(0, 0);
+    startCountdown();
+  }, 600);
 });
 
 function startCountdown() {
