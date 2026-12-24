@@ -29,7 +29,9 @@
     font-family: "Playfair Display", serif; font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 700;
     margin: 0 0 4px; color: var(--ink); text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6);
   }
-  p.sub { font-size: 1.3rem; margin: 0; font-family: "Caveat", cursive; color: var(--gold); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  p.sub { display: inline-block; font-size: 1.45rem; font-weight: 700; margin: 4px 0 0; padding: 2px 14px 4px; border-radius: 20px;
+          font-family: "Caveat", cursive; color: #ffd27a; background: rgba(24,11,3,.62);
+          text-shadow: 0 1px 2px #000, 0 0 10px rgba(0,0,0,.9); }
 
   /* panneau en bois sombre derrière le Wordle */
   .panel {
@@ -256,7 +258,7 @@
 
 <div class="screen" id="game-screen">
   <h1>Une petite énigme pour toi</h1>
-  <p class="sub">Trouve le mot (en anglais) pour ouvrir ta carte</p>
+  <p class="sub">Trouve le wordle pour accéder à ton cadeau</p>
   <div class="panel">
     <div id="board"></div>
     <div id="message"></div>
