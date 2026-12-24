@@ -475,7 +475,7 @@ function submitGuess() {
   } else if (guesses.length === MAX_GUESSES) {
     gameOver = true;
     setTimeout(() => {
-      showMessage("Dernier indice : c'est ce qu'on se souhaite à Noël, en anglais", 0);
+      showMessage("Dernier indice : ça a un rapport avec Noël", 0);
       const retry = document.createElement("button");
       retry.className = "retry";
       retry.textContent = "Réessayer";
