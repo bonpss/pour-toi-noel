@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#5e2205">
 <title>Pour toi</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pour toi">
+<meta property="og:description" content="Une petite énigme pour toi">
+<meta property="og:url" content="https://bonpss.github.io/pour-toi-noel/">
+<meta property="og:image" content="https://bonpss.github.io/pour-toi-noel/assets/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/berkshire.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/allura.woff2" as="font" type="font/woff2" crossorigin>
@@ -90,6 +98,10 @@
     transition: opacity .3s; line-height: 1.4; color: var(--gold-light);
   }
   #message.show { opacity: 1; }
+  .retry {
+    display: block; margin: 12px auto 2px; min-height: 44px; padding: 0 24px; border: 0; border-radius: 8px; cursor: pointer;
+    font: 600 1rem var(--text); background: var(--gold); color: #2a1d06; pointer-events: auto;
+  }
 
   /* ---------- Scène après le Wordle : éléments séparés posés dans le chalet ---------- */
   #reveal {
@@ -153,6 +165,7 @@
   .star::before {
     left: 28.4%; top: 27%; width: 42.4%; aspect-ratio: 1; border-radius: 50%;
     background: url("assets/couple.jpg") 57% 36% / 190% auto no-repeat, #ddd;
+    filter: brightness(1.25);
   }
   .star::after { inset: 0; background: url("assets/star.webp") center / 100% 100% no-repeat; }
   @keyframes glow { 50% { filter: drop-shadow(0 0 16px rgba(243,199,102,1)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); } }
@@ -228,7 +241,7 @@
   /* une vraie feuille : papier grain, pliures, écriture à la main */
   .letter {
     position: relative; text-align: left; color: #2b1a0c;
-    font-family: var(--hand); font-weight: 400; font-size: clamp(1.6rem, 7.2vw, 1.95rem); line-height: 1.28;
+    font-family: var(--hand); font-weight: 400; font-size: clamp(1.6rem, 7.2vw, 1.95rem); line-height: 1.28; word-spacing: .1em;
     padding: 30px 26px 34px; margin: 14px 4px 8px; transform: rotate(-1deg);
     background:
       linear-gradient(to bottom, transparent 33%, rgba(120,80,30,.10) 33.2%, rgba(255,255,255,.35) 33.6%, transparent 34%,
@@ -309,9 +322,9 @@
       <p>Ceci n'est pas ton vrai cadeau et promis, je n'y ai pas passé beaucoup de temps (j'ai un ami, Claude, qui m'a bien aidé), mais je sais que tu vas adorer recevoir quelque chose fait par moi. Sancia m'avait conseillé de te faire un petit truc crafté à la main. Même si j'ai eu plein d'idées, aucune ne me convenait pour ce Noël, du coup je t'ai codé ça à la place. J'espère que ça te fera plaisir, même si ce n'est que virtuel.</p>
       <p>Je te l'ai sûrement déjà dit, mais je ne cesserai jamais de te le répéter, tu es la plus belle chose qui me soit arrivée. Avec toi, chaque moment est incroyable. Je souris tout le temps à tes côtés, et même avec la distance, rien que penser à toi me fait sourire. J'ai beaucoup de chance de t'avoir, et je me le dis à chaque instant.</p>
       <p>J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.</p>
-      <p>Je t'aime énormément !! (à égalité avec toi)</p>
+      <p>Je t'aime énormément&nbsp;!! <span style="white-space:nowrap">(à égalité avec toi)</span></p>
       <p class="sign">Ton amoureux,<b>Julien</b></p>
-      <p class="ps">PS : I love you forever &amp; always</p>
+      <p class="ps">PS : I love you forever &amp;&nbsp;always</p>
       <p class="ps">PPS : Au moment où tu lis cela, je ne sais pas si j'aurai déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient</p>
       <p class="ps">PPPS : j'ai menti, c'est moi qui t'aime plus</p>
     </div>
@@ -461,7 +474,14 @@ function submitGuess() {
     setTimeout(openCard, 900);
   } else if (guesses.length === MAX_GUESSES) {
     gameOver = true;
-    setTimeout(() => showMessage("Dernier indice : c'est ce qu'on se souhaite à Noël, en anglais (recharge la page pour retenter)", 6000), 700);
+    setTimeout(() => {
+      showMessage("Dernier indice : c'est ce qu'on se souhaite à Noël, en anglais", 0);
+      const retry = document.createElement("button");
+      retry.className = "retry";
+      retry.textContent = "Réessayer";
+      retry.addEventListener("click", () => location.reload());
+      message.append(retry);
+    }, 700);
   }
 }
 
