@@ -19,17 +19,21 @@
     --title: "Berkshire Swash", Georgia, serif; --text: "Fraunces", Georgia, serif; --hand: "La Belle Aurore", cursive;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { height: 100%; overflow-x: hidden; } /* le sapin dépasse un peu des bords exprès */
+  /* Safari iOS 26+ ne montre derrière ses barres que le contenu normal de la page, jamais un
+     élément fixed. La page dépasse donc l'écran en haut (--over-top) et en bas (--over-bottom),
+     et le script la cale au milieu : le chalet passe sous les deux barres.
+     Ne rien mettre en position: fixed contre un bord, Safari y remettrait une couleur unie. */
+  html { --over-top: 100px; --over-bottom: 160px; overflow: hidden; overscroll-behavior: none; }
   body {
-    margin: 0; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
+    margin: 0; position: relative;
+    min-height: calc(100vh + var(--over-top) + var(--over-bottom)); min-height: calc(100dvh + var(--over-top) + var(--over-bottom));
     font-family: var(--text); font-weight: 600; color: var(--ink);
     display: flex; align-items: center; justify-content: center;
-    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #5e2205; /* teinte du bois, si Safari montre le fond */
+    padding: calc(var(--over-top) + max(12px, env(safe-area-inset-top))) 12px calc(var(--over-bottom) + max(12px, env(safe-area-inset-bottom))); background: #5e2205; /* teinte du bois, si Safari montre le fond */
     overflow-x: clip; /* clip et non hidden : hidden ferait défiler body à la place de la page */
   }
   /* le chalet est le décor de toute la page ; voile sombre pour la lisibilité */
-  /* déborde en haut et en bas : passe sous l'encoche et les barres de Safari */
-  #chalet, #snow { position: fixed; left: 0; width: 100%; top: -80px; height: calc(100vh + 160px); height: calc(100lvh + 160px); }
+  #chalet, #snow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #chalet {
     z-index: -1;
     background: linear-gradient(rgba(20,9,2,.25), rgba(20,9,2,.1) 40%, rgba(20,9,2,.35)), url("assets/chalet.jpg") center / cover no-repeat;
@@ -94,7 +98,6 @@
     height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     animation: fadein 1s ease;
   }
-  #reveal.reading { height: auto; }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: none; } }
   /* titre : une seule police, or uni, ombre portée pour se détacher du bois */
   .title { margin: 4px 0 0; line-height: 1; position: relative; z-index: 6; text-shadow: 0 2px 3px rgba(30,12,2,.95), 0 0 18px rgba(30,12,2,.8); }
@@ -204,13 +207,17 @@
   @keyframes openout { to { transform: translate(-50%, -50%) rotate(0) scale(1.15); opacity: 0; } }
 
   #tree-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(15,7,2,.72);
+    display: none; position: absolute; inset: 0; background: rgba(15,7,2,.72);
     z-index: 55; animation: fadein .3s ease;
   }
   #tree-backdrop.show { display: block; }
 
   /* lettre ouverte */
-  #letter-panel { display: none; width: 100%; }
+  /* la lettre défile dans son propre cadre : la page, elle, reste calée */
+  #letter-panel {
+    display: none; position: absolute; inset: 0; z-index: 10; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: calc(var(--over-top) + max(8px, env(safe-area-inset-top))) max(12px, calc(50% - 250px)) calc(var(--over-bottom) + max(12px, env(safe-area-inset-bottom)));
+  }
   /* une vraie feuille : papier grain, pliures, écriture à la main */
   .letter {
     position: relative; text-align: left; color: #2b1a0c;
@@ -237,11 +244,14 @@
   @keyframes unfold { from { opacity: 0; transform: rotate(-1deg) scaleY(.15) translateY(-40px); } to { opacity: 1; transform: rotate(-1deg); } }
 
   .lightbox {
-    display: none; position: fixed; inset: 0; z-index: 70; background: rgba(15,7,2,.85);
-    align-items: center; justify-content: center; padding: 30px; animation: fadein .25s ease;
+    display: none; position: absolute; inset: 0; z-index: 70; background: rgba(15,7,2,.85);
+    align-items: center; justify-content: center; padding: calc(var(--over-top) + 30px) 30px calc(var(--over-bottom) + 30px); animation: fadein .25s ease;
   }
   .lightbox.show { display: flex; }
   .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+
+  /* téléphone couché : pas assez de hauteur, on laisse défiler */
+  @media (max-height: 480px) { html { overflow: hidden auto; } }
 
   @media (prefers-reduced-motion: reduce) {
     .star, .letter-el, .hang, .letter { animation: none !important; }
@@ -487,22 +497,26 @@ bigEnv.addEventListener("click", () => {
     document.getElementById("tree-scene").style.display = "none";
     document.querySelector("#reveal .title").style.display = "none"; // la lettre dit déjà Joyeux Noël
     document.getElementById("letter-panel").style.display = "block";
-    document.getElementById("reveal").classList.add("reading");
-    scrollTo(0, 0);
+    document.getElementById("letter-panel").scrollTop = 0;
   }, 600);
 });
 
 // retoucher la lettre la referme : retour au sapin, l'enveloppe reprend sa place
 document.getElementById("letter-text").addEventListener("click", () => {
   document.getElementById("letter-panel").style.display = "none";
-  document.getElementById("reveal").classList.remove("reading");
   document.getElementById("tree-scene").style.display = "";
   document.querySelector("#reveal .title").style.display = "";
   bigEnv.classList.remove("show", "open");
   bigEnv.style.display = "";
   document.getElementById("envelope").style.visibility = "";
-  scrollTo(0, 0);
 });
+
+// --- Cale la page entre ses deux débords (voir le commentaire sur html en CSS) ---
+history.scrollRestoration = "manual";
+const pin = () => scrollTo(0, parseInt(getComputedStyle(document.documentElement).getPropertyValue("--over-top")));
+pin();
+for (const ev of ["load", "pageshow", "resize"]) addEventListener(ev, pin);
+addEventListener("scroll", () => { if (innerHeight > 480 && Math.abs(scrollY - 100) > 1) pin(); });
 
 // --- Neige interactive derrière la fenêtre du chalet ---
 // Les carreaux sont repérés en pixels dans chalet.jpg (1086x1448), affiché en "cover" centré.
@@ -513,13 +527,13 @@ document.getElementById("letter-text").addEventListener("click", () => {
   const canvas = document.getElementById("snow");
   const ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let s = 1, ox = 0, oy = 0, dpr = 1, W = 0, H = 0, top = 0;
+  let s = 1, ox = 0, oy = 0, dpr = 1, W = 0, H = 0;
   const flakes = [];
   let wind = 0;
 
   function fit() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = canvas.offsetWidth; H = canvas.offsetHeight; top = canvas.offsetTop;
+    W = canvas.offsetWidth; H = canvas.offsetHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     s = Math.max(W / IMG_W, H / IMG_H);
     ox = (W - IMG_W * s) / 2; oy = (H - IMG_H * s) / 2;
@@ -531,7 +545,7 @@ document.getElementById("letter-text").addEventListener("click", () => {
   for (let i = 0; i < 110; i++) flakes.push(flake(WIN[0] + Math.random() * (WIN[2] - WIN[0]), WIN[1] + Math.random() * (WIN[3] - WIN[1])));
 
   // écran -> pixels de l'image
-  const toImg = (e) => [(e.clientX - ox) / s, (e.clientY - top - oy) / s];
+  const toImg = (e) => [(e.pageX - ox) / s, (e.pageY - oy) / s];
   const inPane = (x, y) => PANES.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
   let pointer = null;
 
