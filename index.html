@@ -242,7 +242,7 @@
   .letter {
     position: relative; text-align: left; color: #2b1a0c;
     font-family: var(--hand); font-weight: 400; font-size: clamp(1.6rem, 7.2vw, 1.95rem); line-height: 1.28; word-spacing: .1em;
-    padding: 30px 26px 34px; margin: 14px 4px 8px; transform: rotate(-1deg);
+    padding: 30px 26px 34px; margin: 14px 4px 8px;
     background:
       linear-gradient(to bottom, transparent 33%, rgba(120,80,30,.10) 33.2%, rgba(255,255,255,.35) 33.6%, transparent 34%,
                       transparent 66%, rgba(120,80,30,.10) 66.2%, rgba(255,255,255,.35) 66.6%, transparent 67%),
@@ -255,13 +255,13 @@
   .letter { cursor: pointer; }
   .letter p { margin: 0 0 .7em; }
   .letter .date { text-align: right; font-size: .85em; opacity: .75; margin-bottom: 1em; }
-  .letter .hello { font-size: 1.3em; }
+  .letter .hello { font-size: 1.2em; white-space: nowrap; }
   .letter .sign { text-align: right; margin-top: 1em; }
   .letter .sign b { font-size: 1.6em; font-weight: 400; display: block; }
   .letter .ps { margin-top: 1.2em; color: #8f1d24; }
   .letter .ps + .ps { margin-top: 0; }
   .letter p:last-child { margin-bottom: 0; }
-  @keyframes unfold { from { opacity: 0; transform: rotate(-1deg) scaleY(.15) translateY(-40px); } to { opacity: 1; transform: rotate(-1deg); } }
+  @keyframes unfold { from { opacity: 0; transform: scaleY(.15) translateY(-40px); } to { opacity: 1; transform: none; } }
 
   .lightbox {
     display: none; position: absolute; inset: 0; z-index: 70; background: rgba(15,7,2,.85);
@@ -318,7 +318,7 @@
   <div id="letter-panel">
     <div class="letter" id="letter-text">
       <p class="date">Noël 2026</p>
-      <p class="hello">Joyeux Noël mon cœur !</p>
+      <p class="hello">Joyeux Noël mon cœur&nbsp;!</p>
       <p>Ceci n'est pas ton vrai cadeau et promis, je n'y ai pas passé beaucoup de temps (j'ai un ami, Claude, qui m'a bien aidé), mais je sais que tu vas adorer recevoir quelque chose fait par moi. Sancia m'avait conseillé de te faire un petit truc crafté à la main. Même si j'ai eu plein d'idées, aucune ne me convenait pour ce Noël, du coup je t'ai codé ça à la place. J'espère que ça te fera plaisir, même si ce n'est que virtuel.</p>
       <p>Je te l'ai sûrement déjà dit, mais je ne cesserai jamais de te le répéter, tu es la plus belle chose qui me soit arrivée. Avec toi, chaque moment est incroyable. Je souris tout le temps à tes côtés, et même avec la distance, rien que penser à toi me fait sourire. J'ai beaucoup de chance de t'avoir, et je me le dis à chaque instant.</p>
       <p>J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.</p>
