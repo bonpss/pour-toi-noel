@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5e2205">
 <title>Pour toi</title>
 <link rel="preload" href="assets/fonts/berkshire.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,12 +24,14 @@
     margin: 0; min-height: 100vh; min-height: 100svh; min-height: 100dvh;
     font-family: var(--text); font-weight: 600; color: var(--ink);
     display: flex; align-items: center; justify-content: center;
-    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #2a1306;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #5e2205; /* teinte du bois, si Safari montre le fond */
     overflow-x: clip; /* clip et non hidden : hidden ferait défiler body à la place de la page */
   }
   /* le chalet est le décor de toute la page ; voile sombre pour la lisibilité */
+  /* déborde en haut et en bas : passe sous l'encoche et les barres de Safari */
+  #chalet, #snow { position: fixed; left: 0; width: 100%; top: -80px; height: calc(100vh + 160px); height: calc(100lvh + 160px); }
   #chalet {
-    position: fixed; inset: 0; z-index: -1;
+    z-index: -1;
     background: linear-gradient(rgba(20,9,2,.25), rgba(20,9,2,.1) 40%, rgba(20,9,2,.35)), url("assets/chalet.jpg") center / cover no-repeat;
   }
   .screen { width: 100%; max-width: 500px; text-align: center; }
@@ -133,7 +136,7 @@
   @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
   /* neige derrière la vitre : canvas plein écran, dessiné seulement dans les carreaux */
-  #snow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  #snow { z-index: -1; pointer-events: none; }
 
   /* étoile au sommet : cadre doré (star.webp, centre transparent) posé sur notre photo ronde */
   .star {
@@ -230,6 +233,7 @@
   .letter .sign b { font-size: 1.6em; font-weight: 400; display: block; }
   .letter .ps { margin-top: 1.2em; color: #8f1d24; text-wrap: balance; }
   .letter .ps + .ps { margin-top: 0; }
+  .letter .love { font-family: var(--title); font-size: 1.1em; } /* le I manuscrit était illisible */
   @keyframes unfold { from { opacity: 0; transform: rotate(-1deg) scaleY(.15) translateY(-40px); } to { opacity: 1; transform: rotate(-1deg); } }
 
   .lightbox {
@@ -290,7 +294,7 @@
       <p>J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.</p>
       <p>Je t'aime énormément !! (à égalité avec toi)</p>
       <p class="sign">Ton amoureux,<b>Julien</b></p>
-      <p class="ps">PS : I love you forever &amp; always</p>
+      <p class="ps love">PS : I love you forever &amp; always</p>
       <p class="ps">PPS : Au moment où tu lis cela, je ne sais pas si j'aurai déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient</p>
       <p class="ps">PPPS : j'ai menti, c'est moi qui t'aime plus</p>
     </div>
@@ -509,15 +513,16 @@ document.getElementById("letter-text").addEventListener("click", () => {
   const canvas = document.getElementById("snow");
   const ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let s = 1, ox = 0, oy = 0, dpr = 1;
+  let s = 1, ox = 0, oy = 0, dpr = 1, W = 0, H = 0, top = 0;
   const flakes = [];
   let wind = 0;
 
   function fit() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
-    s = Math.max(innerWidth / IMG_W, innerHeight / IMG_H);
-    ox = (innerWidth - IMG_W * s) / 2; oy = (innerHeight - IMG_H * s) / 2;
+    W = canvas.offsetWidth; H = canvas.offsetHeight; top = canvas.offsetTop;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    s = Math.max(W / IMG_W, H / IMG_H);
+    ox = (W - IMG_W * s) / 2; oy = (H - IMG_H * s) / 2;
   }
   const flake = (x, y, vx = 0, vy = null) => ({
     x, y, vx, vy: vy ?? 0.35 + Math.random() * 0.7, r: 1 + Math.random() * 2.2,
@@ -526,7 +531,7 @@ document.getElementById("letter-text").addEventListener("click", () => {
   for (let i = 0; i < 110; i++) flakes.push(flake(WIN[0] + Math.random() * (WIN[2] - WIN[0]), WIN[1] + Math.random() * (WIN[3] - WIN[1])));
 
   // écran -> pixels de l'image
-  const toImg = (e) => [(e.clientX - ox) / s, (e.clientY - oy) / s];
+  const toImg = (e) => [(e.clientX - ox) / s, (e.clientY - top - oy) / s];
   const inPane = (x, y) => PANES.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
   let pointer = null;
 
@@ -572,7 +577,7 @@ document.getElementById("letter-text").addEventListener("click", () => {
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.translate(ox, oy); ctx.scale(s, s);
     ctx.beginPath();
