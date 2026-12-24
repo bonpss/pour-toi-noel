@@ -7,16 +7,16 @@
 <title>Pour toi</title>
 <link rel="preload" href="assets/fonts/berkshire.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/kalam.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/allura.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* polices hébergées ici : pas de dépendance à Google Fonts, pas de repli en Times */
   @font-face { font-family: "Berkshire Swash"; src: url("assets/fonts/berkshire.woff2") format("woff2"); font-display: block; }
   @font-face { font-family: "Fraunces"; font-weight: 600; src: url("assets/fonts/fraunces.woff2") format("woff2"); font-display: block; }
-  @font-face { font-family: "Kalam"; src: url("assets/fonts/kalam.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "Allura"; src: url("assets/fonts/allura.woff2") format("woff2"); font-display: block; }
   :root {
     --ink: #f6ecd9; --gold: #e0ae4f; --wood-dark: rgba(34, 17, 6, .88); --pine: #2f7a4f;
     --paper: #f6ecd9; --paper-ink: #3a220c; --gold-light: #ffdf9a;
-    --title: "Berkshire Swash", Georgia, serif; --text: "Fraunces", Georgia, serif; --hand: "Kalam", cursive;
+    --title: "Berkshire Swash", Georgia, serif; --text: "Fraunces", Georgia, serif; --hand: "Allura", cursive;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   /* Safari iOS 26+ ne montre derrière ses barres que le contenu normal de la page, jamais un
@@ -192,7 +192,7 @@
   .address {
     position: absolute; left: 14%; right: 14%; top: 64%; text-align: center; white-space: nowrap;
     font-family: var(--hand); font-weight: 400; color: var(--paper-ink);
-    font-size: 8cqw; line-height: 1; mix-blend-mode: multiply; opacity: .9;
+    font-size: 11.5cqw; line-height: 1; mix-blend-mode: multiply; opacity: .9;
     transform: rotate(-1.5deg);
   }
   .letter-el, #envelope-big { container-type: inline-size; }
@@ -228,7 +228,7 @@
   /* une vraie feuille : papier grain, pliures, écriture à la main */
   .letter {
     position: relative; text-align: left; color: #2b1a0c;
-    font-family: var(--hand); font-weight: 400; font-size: clamp(1.1rem, 4.9vw, 1.35rem); line-height: 1.5;
+    font-family: var(--hand); font-weight: 400; font-size: clamp(1.6rem, 7.2vw, 1.95rem); line-height: 1.28;
     padding: 30px 26px 34px; margin: 14px 4px 8px; transform: rotate(-1deg);
     background:
       linear-gradient(to bottom, transparent 33%, rgba(120,80,30,.10) 33.2%, rgba(255,255,255,.35) 33.6%, transparent 34%,
@@ -307,13 +307,13 @@
       <p class="date">Noël 2026</p>
       <p class="hello">Joyeux Noël mon cœur !</p>
       <p>Ceci n'est pas ton vrai cadeau et promis, je n'y ai pas passé beaucoup de temps (j'ai un ami, Claude, qui m'a bien aidé), mais je sais que tu vas adorer recevoir quelque chose fait par moi. Sancia m'avait conseillé de te faire un petit truc crafté à la main. Même si j'ai eu plein d'idées, aucune ne me convenait pour ce Noël, du coup je t'ai codé ça à la place. J'espère que ça te fera plaisir, même si ce n'est que virtuel.</p>
-      <p>Je te l'ai sûrement déjà dit, mais je ne cesserai jamais de te le répéter : tu es la plus belle chose qui me soit arrivée. Avec toi, chaque moment est incroyable. Je souris tout le temps à tes côtés, et même avec la distance, rien que penser à toi me fait sourire. J'ai beaucoup de chance de t'avoir, et je me le dis à chaque instant.</p>
+      <p>Je te l'ai sûrement déjà dit, mais je ne cesserai jamais de te le répéter, tu es la plus belle chose qui me soit arrivée. Avec toi, chaque moment est incroyable. Je souris tout le temps à tes côtés, et même avec la distance, rien que penser à toi me fait sourire. J'ai beaucoup de chance de t'avoir, et je me le dis à chaque instant.</p>
       <p>J'ai hâte de te retrouver et qu'on s'échange nos cadeaux.</p>
       <p>Je t'aime énormément !! (à égalité avec toi)</p>
       <p class="sign">Ton amoureux,<b>Julien</b></p>
-      <p class="ps">PS : I love you forever &amp; always</p>
-      <p class="ps">PPS : Au moment où tu lis cela, je ne sais pas si j'aurai déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient</p>
-      <p class="ps">PPPS : j'ai menti, c'est moi qui t'aime plus</p>
+      <p class="ps">P.S. I love you forever &amp; always</p>
+      <p class="ps">P.P.S. Au moment où tu lis cela, je ne sais pas si j'aurai déjà ouvert ta carte, mais je sais que je vais adorer ce que ça contient</p>
+      <p class="ps">P.P.P.S. J'ai menti, c'est moi qui t'aime plus</p>
     </div>
   </div>
 </div>
