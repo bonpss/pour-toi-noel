@@ -26,7 +26,8 @@
     --paper: #f6ecd9; --paper-ink: #3a220c; --gold-light: #ffdf9a;
     --title: "Berkshire Swash", Georgia, serif; --text: "Fraunces", Georgia, serif; --hand: "Allura", cursive;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; /* pas de zoom au double toucher : iOS ignore user-scalable=no */ }
   /* Safari iOS 26+ ne montre derrière ses barres que le contenu normal de la page, jamais un
      élément fixed. La page dépasse donc l'écran en haut (--over-top) et en bas (--over-bottom),
      et le script la cale au milieu : le chalet passe sous les deux barres.
@@ -242,16 +243,23 @@
   .letter {
     position: relative; text-align: left; color: #2b1a0c;
     font-family: var(--hand); font-weight: 400; font-size: clamp(1.6rem, 7.2vw, 1.95rem); line-height: 1.28; word-spacing: .1em;
-    padding: 30px 26px 34px; margin: 14px 4px 8px;
+    padding: 104px 28px 128px; margin: 44px 4px 24px; isolation: isolate;
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,.5));
+    animation: unfold .9s cubic-bezier(.2,.8,.2,1);
+  }
+  /* papier fait main : deux couches aux bords irréguliers (découpe calculée en JS), la plus sombre dépasse */
+  .sheet { position: absolute; inset: 0; z-index: -1; background: #dcc393; }
+  .sheet + .sheet {
     background:
       linear-gradient(to bottom, transparent 33%, rgba(120,80,30,.10) 33.2%, rgba(255,255,255,.35) 33.6%, transparent 34%,
                       transparent 66%, rgba(120,80,30,.10) 66.2%, rgba(255,255,255,.35) 66.6%, transparent 67%),
       radial-gradient(ellipse at center, transparent 55%, rgba(150,100,40,.22) 100%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
       #f8efdc;
-    box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 14px 34px rgba(0,0,0,.5);
-    animation: unfold .9s cubic-bezier(.2,.8,.2,1);
   }
+  .letter .garland, .letter .corner { position: absolute; height: auto; pointer-events: none; }
+  .letter .garland { left: -2%; width: 104%; top: -36px; }
+  .letter .corner { right: -10px; bottom: -14px; width: 35%; }
   .letter { cursor: pointer; }
   .letter p { margin: 0 0 .7em; }
   .letter .date { text-align: right; font-size: .85em; opacity: .75; margin-bottom: 1em; }
@@ -317,6 +325,8 @@
 
   <div id="letter-panel">
     <div class="letter" id="letter-text">
+      <div class="sheet"></div><div class="sheet"></div>
+      <img class="garland" src="assets/garland.webp" alt=""><img class="corner" src="assets/corner.webp" alt="">
       <p class="date">Noël 2026</p>
       <p class="hello">Joyeux Noël mon cœur&nbsp;!</p>
       <p>Ceci n'est pas ton vrai cadeau et promis, je n'y ai pas passé beaucoup de temps (j'ai un ami, Claude, qui m'a bien aidé), mais je sais que tu vas adorer recevoir quelque chose fait par moi. Sancia m'avait conseillé de te faire un petit truc crafté à la main. Même si j'ai eu plein d'idées, aucune ne me convenait pour ce Noël, du coup je t'ai codé ça à la place. J'espère que ça te fera plaisir, même si ce n'est que virtuel.</p>
@@ -525,8 +535,25 @@ bigEnv.addEventListener("click", () => {
     document.querySelector("#reveal .title").style.display = "none"; // la lettre dit déjà Joyeux Noël
     document.getElementById("letter-panel").style.display = "block";
     document.getElementById("letter-panel").scrollTop = 0;
+    tearEdges();
   }, 600);
 });
+
+// bords du papier : contour irrégulier recalculé à la taille réelle de la lettre
+function tearEdges() {
+  document.querySelectorAll(".sheet").forEach((el, layer) => {
+    const w = el.offsetWidth, h = el.offsetHeight, step = 9, pts = [];
+    if (!w) return;
+    const base = layer * 1.5; // la feuille claire est un peu en retrait
+    const d = (t, k) => base + 2.6 + 1.6 * Math.sin(t / 23 + k) + 1 * Math.sin(t / 7.3 + k * 2) + Math.random() * 1.3;
+    for (let x = 6; x < w - 6; x += step) pts.push([x, d(x, 1)]);
+    for (let y = 6; y < h - 6; y += step) pts.push([w - d(y, 2), y]);
+    for (let x = w - 6; x > 6; x -= step) pts.push([x, h - d(x, 3)]);
+    for (let y = h - 6; y > 6; y -= step) pts.push([d(y, 4), y]);
+    el.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
+  });
+}
+addEventListener("resize", tearEdges);
 
 // retoucher la lettre la referme : retour au sapin, l'enveloppe reprend sa place
 document.getElementById("letter-text").addEventListener("click", () => {
